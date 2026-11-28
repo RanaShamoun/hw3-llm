@@ -1,0 +1,8 @@
+# Part 3: SFT with LoRA rank sweep
+# Qwen2.5-0.5B base model
+# Rank: 32, Seed: 123
+name: P3_SFT_qwen_rank32_seed123
+seed: 123
+model: {name: "Qwen/Qwen2.5-0.5B", lora: true, lora_r: 32, lora_alpha: 64}
+data: {format: alpaca, dataset: "yahma/alpaca-cleaned", n_train: 2000, n_val: 100, max_len: 384}
+train: {method: sft, steps: 250, batch_size: 4, grad_accum: 4, lr: 2e-4, warmup_steps: 20, eval_every: 50, max_time_sec: 5400}

@@ -1,0 +1,29 @@
+# Part 4: DPO with Beta Sweep
+# Preference tuning on best SFT checkpoint with different beta values
+# Using UltraFeedback for preference data (has chosen/rejected pairs)
+
+name: P4_DPO_qwen_beta0.5_best_rank
+seed: 42
+model: 
+  name: "Qwen/Qwen2.5-0.5B"
+  lora: true
+  lora_r: 16
+data:
+  format: ultrafeedback
+  dataset: "trl-lib/ultrafeedback_binarized"
+  split: train
+  val_split: test
+  n_train: 500
+  n_val: 100
+  max_len: 384
+  min_score_gap: 1.5
+train:
+  method: dpo
+  steps: 100
+  batch_size: 4
+  grad_accum: 4
+  lr: 5e-4
+  warmup_steps: 10
+  eval_every: 25
+  dpo_beta: 0.5
+  max_time_sec: 3600

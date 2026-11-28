@@ -1,0 +1,28 @@
+# Part 4: DPO with Beta Sweep
+# Using best checkpoint from Part 3 (rank-32, seed-42)
+# This template will be filled in with different beta values
+
+name: P4_DPO_qwen_beta{beta}_best_rank
+seed: 42
+model: 
+  name: "Qwen/Qwen2.5-0.5B"
+  lora: true
+  lora_r: 32
+  lora_alpha: 64
+  lora_checkpoint: null  # Will be filled with best SFT checkpoint
+data:
+  format: alpaca
+  dataset: "yahma/alpaca-cleaned"
+  n_train: 2000
+  n_val: 100
+  max_len: 384
+train:
+  method: dpo
+  steps: 250
+  batch_size: 4
+  grad_accum: 4
+  lr: 5e-4
+  warmup_steps: 20
+  eval_every: 50
+  dpo_beta: {beta}  # To be replaced: 0.05, 0.1, 0.2, 0.5
+  max_time_sec: 5400
