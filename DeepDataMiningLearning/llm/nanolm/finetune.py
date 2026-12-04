@@ -50,7 +50,7 @@ def load_model(cfg, dinfo):
         dtype = torch.bfloat16 if dinfo.type == "cuda" else torch.float32
     else:
         dtype = {"fp32": torch.float32, "bf16": torch.bfloat16, "fp16": torch.float16}[cfg.model.dtype]
-    model = AutoModelForCausalLM.from_pretrained(cfg.model.name, dtype=dtype).to(dinfo.device)
+    model = AutoModelForCausalLM.from_pretrained(cfg.model.name, torch_dtype=dtype).to(dinfo.device)
     if cfg.train.method != "eval_bpb":
         if cfg.model.grad_checkpointing:
             model.gradient_checkpointing_enable()

@@ -71,6 +71,9 @@ class ModelConfig:
     init_std: float = 0.02
     embed_init_std: float = 0.0          # 0 = init_std (golf tied embedding: 0.005)
     # ---- parameter-golf knobs (all default OFF => plain GPT)
+    norm_bias: bool = False              # learnable bias parameter in RMSNorm layers
+    moe_num_experts: int = 0             # 0 = off; >0: Mixture of Experts with this many experts
+    moe_top_k: int = 1                   # top-k experts selected per token (usually 1 for sparse)
     qk_norm: bool = False                # RMSNorm on q and k (golf baseline)
     qk_gain_init: float = 0.0            # >0: learnable per-head query gain (golf: 1.5 -> 5.0)
     logit_softcap: float = 0.0           # >0: cap*tanh(logits/cap)

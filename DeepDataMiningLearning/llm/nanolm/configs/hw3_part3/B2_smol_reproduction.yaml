@@ -1,0 +1,22 @@
+# B2 laptop settings for the two SmolLM2 models; the Qwen base is in B2_sft_alignment.yaml.
+name: hw3_smol_reproduction
+out_dir: outputs/nanolm/benchmarks
+batch_size: 8
+device: auto
+models:
+  - {name: SmolLM2-135M, hf: HuggingFaceTB/SmolLM2-135M, dtype: bfloat16}
+  - {name: SmolLM2-360M, hf: HuggingFaceTB/SmolLM2-360M, dtype: bfloat16}
+task_groups:
+  knowledge:
+    tasks: [arc_easy, arc_challenge, hellaswag]
+    num_fewshot: 0
+    limit: 100
+  mmlu:
+    tasks: [mmlu]
+    num_fewshot: 0
+    limit: 10
+  math:
+    tasks: [gsm8k]
+    num_fewshot: 5
+    limit: 30
+    batch_size: 1

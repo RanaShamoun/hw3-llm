@@ -253,7 +253,7 @@ def crosscheck(model_name: str, limit: int = 0, dtype: str = "fp32"):
     dev = "cuda" if torch.cuda.is_available() else ("mps" if torch.backends.mps.is_available() else "cpu")
     tok = AutoTokenizer.from_pretrained(model_name)
     dt = {"fp32": torch.float32, "bf16": torch.bfloat16}[dtype]
-    model = AutoModelForCausalLM.from_pretrained(model_name, dtype=dt).to(dev)
+    model = AutoModelForCausalLM.from_pretrained(model_name, torch_dtype=dt).to(dev)
     items = arc_items()
     if limit:
         items = items[:limit]

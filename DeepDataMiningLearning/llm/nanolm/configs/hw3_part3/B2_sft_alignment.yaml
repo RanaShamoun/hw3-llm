@@ -1,0 +1,28 @@
+# Re-evaluate the base model and each required rank/seed on the same B2 tasks.
+# Run from DeepDataMiningLearning/llm after generating the two rank-4 adapters.
+name: hw3_sft_alignment
+out_dir: outputs/nanolm/benchmarks
+batch_size: 8
+device: auto
+models:
+  - {name: base, hf: Qwen/Qwen2.5-0.5B, dtype: bfloat16}
+  - {name: rank4_seed42, hf: Qwen/Qwen2.5-0.5B, dtype: bfloat16, peft: outputs/nanolm/2026-12-04_13-09-23_P3_SFT_qwen_rank4_seed42/adapter}
+  - {name: rank4_seed123, hf: Qwen/Qwen2.5-0.5B, dtype: bfloat16, peft: outputs/nanolm/2026-12-04_13-11-22_P3_SFT_qwen_rank4_seed123/adapter}
+  - {name: rank16_seed42, hf: Qwen/Qwen2.5-0.5B, dtype: bfloat16, peft: outputs/nanolm/2026-11-28_13-10-20_P3_SFT_qwen_rank16_seed42/adapter}
+  - {name: rank16_seed123, hf: Qwen/Qwen2.5-0.5B, dtype: bfloat16, peft: outputs/nanolm/2026-11-28_13-12-20_P3_SFT_qwen_rank16_seed123/adapter}
+  - {name: rank64_seed42, hf: Qwen/Qwen2.5-0.5B, dtype: bfloat16, peft: outputs/nanolm/2026-11-28_13-18-19_P3_SFT_qwen_rank64_seed42/adapter}
+  - {name: rank64_seed123, hf: Qwen/Qwen2.5-0.5B, dtype: bfloat16, peft: outputs/nanolm/2026-11-28_13-20-20_P3_SFT_qwen_rank64_seed123/adapter}
+task_groups:
+  knowledge:
+    tasks: [arc_easy, arc_challenge, hellaswag]
+    num_fewshot: 0
+    limit: 100
+  mmlu:
+    tasks: [mmlu]
+    num_fewshot: 0
+    limit: 10
+  math:
+    tasks: [gsm8k]
+    num_fewshot: 5
+    limit: 30
+    batch_size: 1

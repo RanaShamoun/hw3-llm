@@ -1,0 +1,959 @@
+{
+  "note": "Selected locally saved outputs; full logs and adapters remain in the git-ignored run directories.",
+  "fineweb_base": {
+    "SmolLM2_135M": {
+      "name": "HW3_P1_SmolLM2_135M",
+      "seed": 1337,
+      "method": "eval_bpb",
+      "model": "HuggingFaceTB/SmolLM2-135M",
+      "params": 134515008,
+      "trainable_params": 134515008,
+      "device": "cuda (precision=bfloat16, compile=yes)",
+      "dtype": "bfloat16",
+      "val_bpb": 1.0100459938610338,
+      "val_loss_per_token": 3.1106822493757433,
+      "eval_docs": 200,
+      "eval_bytes": 570218,
+      "eval_tokens": 128337,
+      "bytes_per_token": 4.443130196280106,
+      "eval_time_sec": 3.4
+    },
+    "SmolLM2_360M": {
+      "name": "HW3_P1_SmolLM2_360M",
+      "seed": 1337,
+      "method": "eval_bpb",
+      "model": "HuggingFaceTB/SmolLM2-360M",
+      "params": 361821120,
+      "trainable_params": 361821120,
+      "device": "cuda (precision=bfloat16, compile=yes)",
+      "dtype": "bfloat16",
+      "val_bpb": 0.9281889207949651,
+      "val_loss_per_token": 2.85858348781429,
+      "eval_docs": 200,
+      "eval_bytes": 570218,
+      "eval_tokens": 128337,
+      "bytes_per_token": 4.443130196280106,
+      "eval_time_sec": 3.7
+    },
+    "Qwen2_5_0_5B": {
+      "name": "HW3_P1_Qwen2_5_0_5B",
+      "seed": 1337,
+      "method": "eval_bpb",
+      "model": "Qwen/Qwen2.5-0.5B",
+      "params": 494032768,
+      "trainable_params": 494032768,
+      "device": "cuda (precision=bfloat16, compile=yes)",
+      "dtype": "bfloat16",
+      "val_bpb": 0.9512021224354817,
+      "val_loss_per_token": 3.009878325928841,
+      "eval_docs": 200,
+      "eval_bytes": 570218,
+      "eval_tokens": 124908,
+      "bytes_per_token": 4.565103916482531,
+      "eval_time_sec": 4.0
+    }
+  },
+  "sft": {
+    "rank4_seed42": {
+      "source": "DeepDataMiningLearning/llm/outputs/nanolm/2026-12-04_13-09-23_P3_SFT_qwen_rank4_seed42",
+      "metrics": {
+        "name": "P3_SFT_qwen_rank4_seed42",
+        "seed": 42,
+        "method": "sft",
+        "model": "Qwen/Qwen2.5-0.5B",
+        "params": 496232320,
+        "trainable_params": 2199552,
+        "device": "cuda (precision=bfloat16, compile=yes)",
+        "dtype": "bfloat16",
+        "before_val_response_nll": 1.6303670239565542,
+        "before_val_response_ppl": 5.105748306634506,
+        "after_val_response_nll": 1.4349495623392285,
+        "after_val_response_ppl": 4.19943319385938,
+        "steps": 250,
+        "train_time_sec": 94.5,
+        "peak_mem_mb": 1862.8,
+        "n_train_examples": 2000,
+        "n_val_examples": 100
+      },
+      "config_yaml": "name: P3_SFT_qwen_rank4_seed42\nseed: 42\ndevice: auto\nprecision: auto\nout_dir: outputs/nanolm\nrun_dir: ''\ntags: []\nmodel:\n  name: Qwen/Qwen2.5-0.5B\n  dtype: auto\n  lora: true\n  lora_r: 4\n  lora_alpha: 8\n  lora_dropout: 0.05\n  lora_targets:\n  - q_proj\n  - k_proj\n  - v_proj\n  - o_proj\n  - gate_proj\n  - up_proj\n  - down_proj\n  grad_checkpointing: true\ndata:\n  format: alpaca\n  dataset: yahma/alpaca-cleaned\n  split: train\n  val_split: ''\n  n_train: 2000\n  n_val: 100\n  max_len: 384\n  min_score_gap: 1.0\n  shard_dir: data/golf/fineweb10B_sp1024\n  shard_tokenizer: sp:data/golf/tokenizers/fineweb_1024_bpe.model\n  eval_docs: 200\ntrain:\n  method: sft\n  steps: 250\n  batch_size: 4\n  grad_accum: 4\n  lr: 0.0002\n  weight_decay: 0.0\n  warmup_steps: 20\n  dpo_beta: 0.1\n  log_every: 10\n  eval_every: 50\n  max_time_sec: 5400.0\n  ctx_len: 1024\neval_prompts:\n- Give three tips for staying healthy.\n- Explain what a language model is to a 10-year-old.\n- Write a haiku about autumn.\n- What is the capital of France, and why is it famous?\n- Translate 'good morning' into Spanish and Chinese.\ngen_tokens: 128\n",
+      "eval_log": [
+        {
+          "step": 50,
+          "val_response_nll": 1.4509453539966242,
+          "val_response_ppl": 4.267146573074541
+        },
+        {
+          "step": 100,
+          "val_response_nll": 1.4401737126145133,
+          "val_response_ppl": 4.221429068787688
+        },
+        {
+          "step": 150,
+          "val_response_nll": 1.4364725540705827,
+          "val_response_ppl": 4.205833768664074
+        },
+        {
+          "step": 200,
+          "val_response_nll": 1.4355541116565274,
+          "val_response_ppl": 4.201972725888601
+        },
+        {
+          "step": 250,
+          "val_response_nll": 1.4349495623392285,
+          "val_response_ppl": 4.19943319385938
+        }
+      ],
+      "samples_before": "### Give three tips for staying healthy.\nSure, here are three tips for staying healthy:\n\n1. **Eat a Balanced Diet**: A balanced diet is essential for maintaining good health. It should include a variety of foods from all food groups (fruits, vegetables, grains, proteins, and dairy) to ensure you get all the necessary nutrients. Aim for at least five servings of fruits and vegetables per day, and try to include whole grains in your diet as well.\n\n2. **Get Enough Sleep**: Getting enough sleep is crucial for overall health. Aim for 7-9 hours of sleep per night, and try to establish a consistent sleep schedule. This can help regulate your\n\n### Explain what a language model is to a 10-year-old.\nA language model is like a super smart computer that can understand and use different languages. It can understand what people say in different languages and translate them into their own language. It can also understand and use different words and phrases in different languages. It can also understand and use different ways of saying things in different languages. It can also understand and use different ways of writing things in different languages. It can also understand and use different ways of telling stories in different languages. It can also understand and use different ways of asking questions in different languages. It can also understand and use different ways of making decisions in different languages. It can also understand and\n\n### Write a haiku about autumn.\n秋风起，落叶飘，\n金黄的季节，美不胜收。\n\n### What is the capital of France, and why is it famous?\nThe capital of France is Paris. It is famous for its beautiful architecture, rich history, and vibrant culture. Paris is also known for its iconic landmarks such as the Eiffel Tower, the Louvre Museum, and the Notre-Dame Cathedral. The city is also famous for its fashion, art, and music, and is a popular tourist destination for people from all over the world.\n\n### Translate 'good morning' into Spanish and Chinese.\n¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola\n",
+      "samples_after": "### Give three tips for staying healthy.\n1. Regular Exercise: Exercise is an essential part of maintaining good health. It helps in reducing stress, improving mood, and boosting energy levels. Aim for at least 30 minutes of moderate exercise every day, such as brisk walking, cycling, or swimming.\n\n2. Balanced Diet: A healthy diet is essential for maintaining good health. It is important to consume a variety of foods from all food groups, including fruits, vegetables, whole grains, lean proteins, and healthy fats. Limiting processed foods, sugary drinks, and high-fat foods can also help in maintaining a healthy weight.\n\n3. Getting Enough Sleep: Sleep is crucial\n\n### Explain what a language model is to a 10-year-old.\nA language model is like a computer program that can understand and generate text based on the words and sentences you give it. It's like a smart assistant that can help you with your language skills. Just like how a computer can understand and generate text, a language model can understand and generate text based on the words and sentences you give it. It's like a magic trick that can help you with your language skills. It's like a computer program that can understand and generate text based on the words and sentences you give it. It's like a smart assistant that can help you with your language skills. It's like a magic trick that can\n\n### Write a haiku about autumn.\nAutumn leaves fall,\nGolden hues in the sky,\nNature's symphony. 얘기\nThe answer is: Autumn leaves fall,\nGolden hues in the sky,\nNature's symphony. 얘기\nThe answer is: Autumn leaves fall,\nGolden hues in the sky,\nNature's symphony. 얘기\nThe answer is: Autumn leaves fall,\nGolden hues in the sky,\nNature's symphony. 얘기\nThe answer is: Autumn leaves fall,\nGolden hues in the sky,\nNature's symphony. 얘기\nThe answer is: Autumn leaves fall,\nGolden hues in the sky,\nNature's symphony. 얘기\nThe answer is: Autumn\n\n### What is the capital of France, and why is it famous?\nThe capital of France is Paris. It is famous for its rich history, beautiful architecture, and vibrant culture. The city is also known for its annual Eiffel Tower, which is one of the most recognizable landmarks in the world. Additionally, Paris is home to many famous museums, including the Louvre, the National Museum of Modern Art, and the Musée d'Orsay. The city is also known for its fashion, with Paris Fashion Week being one of the most prestigious fashion events in the world. Overall, Paris is a city of art, culture, and history, and is a popular destination for tourists and locals alike.\n\n### Translate 'good morning' into Spanish and Chinese.\nGood morning in Spanish is \"Buenos días\" and in Chinese is \"早安\". However, it's important to note that the translation of \"good morning\" in English is \"Good morning\" and in Chinese is \"早安\". However, the translation of \"good morning\" in Spanish is \"Buenos días\" and in Chinese is \"早安\". However, it's important to note that the translation of \"good morning\" in English is \"Good morning\" and in Chinese is \"早安\". However, the translation of \"good morning\" in Spanish is \"Buenos días\" and in Chinese is \"\n"
+    },
+    "rank4_seed123": {
+      "source": "DeepDataMiningLearning/llm/outputs/nanolm/2026-12-04_13-11-22_P3_SFT_qwen_rank4_seed123",
+      "metrics": {
+        "name": "P3_SFT_qwen_rank4_seed123",
+        "seed": 123,
+        "method": "sft",
+        "model": "Qwen/Qwen2.5-0.5B",
+        "params": 496232320,
+        "trainable_params": 2199552,
+        "device": "cuda (precision=bfloat16, compile=yes)",
+        "dtype": "bfloat16",
+        "before_val_response_nll": 1.6303670826837324,
+        "before_val_response_ppl": 5.105748606480706,
+        "after_val_response_nll": 1.4344189343892448,
+        "after_val_response_ppl": 4.19720544833692,
+        "steps": 250,
+        "train_time_sec": 95.2,
+        "peak_mem_mb": 1862.2,
+        "n_train_examples": 2000,
+        "n_val_examples": 100
+      },
+      "config_yaml": "name: P3_SFT_qwen_rank4_seed123\nseed: 123\ndevice: auto\nprecision: auto\nout_dir: outputs/nanolm\nrun_dir: ''\ntags: []\nmodel:\n  name: Qwen/Qwen2.5-0.5B\n  dtype: auto\n  lora: true\n  lora_r: 4\n  lora_alpha: 8\n  lora_dropout: 0.05\n  lora_targets:\n  - q_proj\n  - k_proj\n  - v_proj\n  - o_proj\n  - gate_proj\n  - up_proj\n  - down_proj\n  grad_checkpointing: true\ndata:\n  format: alpaca\n  dataset: yahma/alpaca-cleaned\n  split: train\n  val_split: ''\n  n_train: 2000\n  n_val: 100\n  max_len: 384\n  min_score_gap: 1.0\n  shard_dir: data/golf/fineweb10B_sp1024\n  shard_tokenizer: sp:data/golf/tokenizers/fineweb_1024_bpe.model\n  eval_docs: 200\ntrain:\n  method: sft\n  steps: 250\n  batch_size: 4\n  grad_accum: 4\n  lr: 0.0002\n  weight_decay: 0.0\n  warmup_steps: 20\n  dpo_beta: 0.1\n  log_every: 10\n  eval_every: 50\n  max_time_sec: 5400.0\n  ctx_len: 1024\neval_prompts:\n- Give three tips for staying healthy.\n- Explain what a language model is to a 10-year-old.\n- Write a haiku about autumn.\n- What is the capital of France, and why is it famous?\n- Translate 'good morning' into Spanish and Chinese.\ngen_tokens: 128\n",
+      "eval_log": [
+        {
+          "step": 50,
+          "val_response_nll": 1.451641152135151,
+          "val_response_ppl": 4.27011667889413
+        },
+        {
+          "step": 100,
+          "val_response_nll": 1.438724395596326,
+          "val_response_ppl": 4.215315311253815
+        },
+        {
+          "step": 150,
+          "val_response_nll": 1.4358937279914028,
+          "val_response_ppl": 4.203400026818651
+        },
+        {
+          "step": 200,
+          "val_response_nll": 1.4338458577008055,
+          "val_response_ppl": 4.19480081682283
+        },
+        {
+          "step": 250,
+          "val_response_nll": 1.4344189343892448,
+          "val_response_ppl": 4.19720544833692
+        }
+      ],
+      "samples_before": "### Give three tips for staying healthy.\nSure, here are three tips for staying healthy:\n\n1. **Eat a Balanced Diet**: A balanced diet is essential for maintaining good health. It should include a variety of foods from all food groups (fruits, vegetables, grains, proteins, and dairy) to ensure you get all the necessary nutrients. Aim for at least five servings of fruits and vegetables per day, and try to include whole grains in your diet as well.\n\n2. **Get Enough Sleep**: Getting enough sleep is crucial for overall health. Aim for 7-9 hours of sleep per night, and try to establish a consistent sleep schedule. This can help regulate your\n\n### Explain what a language model is to a 10-year-old.\nA language model is like a super smart computer that can understand and use different languages. It can understand what people say in different languages and translate them into their own language. It can also understand and use different words and phrases in different languages. It can also understand and use different ways of saying things in different languages. It can also understand and use different ways of writing things in different languages. It can also understand and use different ways of telling stories in different languages. It can also understand and use different ways of asking questions in different languages. It can also understand and use different ways of making decisions in different languages. It can also understand and\n\n### Write a haiku about autumn.\n秋风起，落叶飘，\n金黄的季节，美不胜收。\n\n### What is the capital of France, and why is it famous?\nThe capital of France is Paris. It is famous for its beautiful architecture, rich history, and vibrant culture. Paris is also known for its iconic landmarks such as the Eiffel Tower, the Louvre Museum, and the Notre-Dame Cathedral. The city is also famous for its fashion, art, and music, and is a popular tourist destination for people from all over the world.\n\n### Translate 'good morning' into Spanish and Chinese.\n¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola\n",
+      "samples_after": "### Give three tips for staying healthy.\n1. Exercise regularly: Regular physical activity is essential for maintaining good health. Aim for at least 30 minutes of moderate-intensity exercise most days of the week, such as brisk walking, cycling, or swimming. This can help to improve cardiovascular health, strengthen muscles, and boost the immune system.\n\n2. Eat a balanced diet: A healthy diet is important for overall health and well-being. Aim for a diet that is rich in fruits, vegetables, whole grains, lean proteins, and healthy fats. Limiting processed foods, sugary drinks, and high-fat foods can help to reduce the risk of chronic diseases such as heart disease\n\n### Explain what a language model is to a 10-year-old.\nA language model is like a computer program that can understand and generate text based on the words and sentences you give it. It's like a smart assistant that can understand what you're saying and then use that information to create a response. It's like a magic trick that can turn any text into a story or a conversation. It's like a super smart computer that can understand and respond to your language. It's like a magic trick that can turn any text into a story or a conversation. It's like a super smart computer that can understand and respond to your language. It's like a magic trick that can turn any text into a\n\n### Write a haiku about autumn.\nAutumn leaves fall,\nGolden hues in the sky,\nA symphony of colors.纪委监\nThe autumn leaves fall,\nGolden hues in the sky,\nA symphony of colors.纪委监\nThe autumn leaves fall,\nGolden hues in the sky,\nA symphony of colors.纪委监\nThe autumn leaves fall,\nGolden hues in the sky,\nA symphony of colors.纪委监\nThe autumn leaves fall,\nGolden hues in the sky,\nA symphony of colors.纪委监\nThe autumn leaves fall,\nGolden hues in the sky,\nA symphony of colors.纪委监\nThe autumn leaves fall,\nGolden hues in the sky,\nA symphony\n\n### What is the capital of France, and why is it famous?\nThe capital of France is Paris. It is famous for its rich history, beautiful architecture, and vibrant culture. Paris is also known for its iconic landmarks such as the Eiffel Tower, the Louvre Museum, and the Notre-Dame Cathedral. It is also home to many famous museums, including the Louvre, the Musée d'Orsay, and the Musée d'Art Moderne. Additionally, Paris is a popular tourist destination, with many attractions and activities to explore. Overall, Paris is a city of contrasts, with its rich history and culture making it a popular destination for tourists and locals alike. However, it\n\n### Translate 'good morning' into Spanish and Chinese.\nIn Spanish, the translation of \"good morning\" is \"Buenos días\" and in Chinese, it is \"早上好\". These translations are based on the common usage of the words in both languages. However, it's important to note that the exact pronunciation and meaning of these words may vary depending on the region and dialect. However, the translations provided are accurate and commonly used in both languages. If you have any further questions, feel free to ask.電話及system\nYou are a helpful assistant.電話及system\nI'm sorry, but I am an AI language model and do not have the capability to provide translations. However\n"
+    },
+    "rank16_seed42": {
+      "source": "DeepDataMiningLearning/llm/outputs/nanolm/2026-11-28_13-10-20_P3_SFT_qwen_rank16_seed42",
+      "metrics": {
+        "name": "P3_SFT_qwen_rank16_seed42",
+        "seed": 42,
+        "method": "sft",
+        "model": "Qwen/Qwen2.5-0.5B",
+        "params": 502830976,
+        "trainable_params": 8798208,
+        "device": "cuda (precision=bfloat16, compile=yes)",
+        "dtype": "bfloat16",
+        "before_val_response_nll": 1.630367048915605,
+        "before_val_response_ppl": 5.105748434069139,
+        "after_val_response_nll": 1.4400783910634807,
+        "after_val_response_ppl": 4.221026694799038,
+        "steps": 250,
+        "train_time_sec": 94.2,
+        "peak_mem_mb": 1963.5,
+        "n_train_examples": 2000,
+        "n_val_examples": 100
+      },
+      "config_yaml": "name: P3_SFT_qwen_rank16_seed42\nseed: 42\ndevice: auto\nprecision: auto\nout_dir: outputs/nanolm\nrun_dir: ''\ntags: []\nmodel:\n  name: Qwen/Qwen2.5-0.5B\n  dtype: auto\n  lora: true\n  lora_r: 16\n  lora_alpha: 32\n  lora_dropout: 0.05\n  lora_targets:\n  - q_proj\n  - k_proj\n  - v_proj\n  - o_proj\n  - gate_proj\n  - up_proj\n  - down_proj\n  grad_checkpointing: true\ndata:\n  format: alpaca\n  dataset: yahma/alpaca-cleaned\n  split: train\n  val_split: ''\n  n_train: 2000\n  n_val: 100\n  max_len: 384\n  min_score_gap: 1.0\n  shard_dir: data/golf/fineweb10B_sp1024\n  shard_tokenizer: sp:data/golf/tokenizers/fineweb_1024_bpe.model\n  eval_docs: 200\ntrain:\n  method: sft\n  steps: 250\n  batch_size: 4\n  grad_accum: 4\n  lr: 0.0002\n  weight_decay: 0.0\n  warmup_steps: 20\n  dpo_beta: 0.1\n  log_every: 10\n  eval_every: 50\n  max_time_sec: 5400.0\n  ctx_len: 1024\neval_prompts:\n- Give three tips for staying healthy.\n- Explain what a language model is to a 10-year-old.\n- Write a haiku about autumn.\n- What is the capital of France, and why is it famous?\n- Translate 'good morning' into Spanish and Chinese.\ngen_tokens: 128\n",
+      "eval_log": [
+        {
+          "step": 50,
+          "val_response_nll": 1.448425179918932,
+          "val_response_ppl": 4.256406160434736
+        },
+        {
+          "step": 100,
+          "val_response_nll": 1.43477819790157,
+          "val_response_ppl": 4.198713622007903
+        },
+        {
+          "step": 150,
+          "val_response_nll": 1.4399375823766127,
+          "val_response_ppl": 4.220432379416275
+        },
+        {
+          "step": 200,
+          "val_response_nll": 1.4390514039401425,
+          "val_response_ppl": 4.216693979938208
+        },
+        {
+          "step": 250,
+          "val_response_nll": 1.4400783910634807,
+          "val_response_ppl": 4.221026694799038
+        }
+      ],
+      "samples_before": "### Give three tips for staying healthy.\nSure, here are three tips for staying healthy:\n\n1. **Eat a Balanced Diet**: A balanced diet is essential for maintaining good health. It should include a variety of foods from all food groups (fruits, vegetables, grains, proteins, and dairy) to ensure you get all the necessary nutrients. Aim for at least five servings of fruits and vegetables per day, and try to include whole grains in your diet as well.\n\n2. **Get Enough Sleep**: Getting enough sleep is crucial for overall health. Aim for 7-9 hours of sleep per night, and try to establish a consistent sleep schedule. This can help regulate your\n\n### Explain what a language model is to a 10-year-old.\nA language model is like a super smart computer that can understand and use different languages. It can understand what people say in different languages and translate them into their own language. It can also understand and use different words and phrases in different languages. It can also understand and use different ways of saying things in different languages. It can also understand and use different ways of writing things in different languages. It can also understand and use different ways of telling stories in different languages. It can also understand and use different ways of asking questions in different languages. It can also understand and use different ways of making decisions in different languages. It can also understand and\n\n### Write a haiku about autumn.\n秋风起，落叶飘，\n金黄的季节，美不胜收。\n\n### What is the capital of France, and why is it famous?\nThe capital of France is Paris. It is famous for its beautiful architecture, rich history, and vibrant culture. Paris is also known for its iconic landmarks such as the Eiffel Tower, the Louvre Museum, and the Notre-Dame Cathedral. The city is also famous for its fashion, art, and music, and is a popular tourist destination for people from all over the world.\n\n### Translate 'good morning' into Spanish and Chinese.\n¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola\n",
+      "samples_after": "### Give three tips for staying healthy.\n1. **Eat a Balanced Diet**: A healthy diet should include a variety of foods from all food groups, including fruits, vegetables, whole grains, lean proteins, and healthy fats. This will provide your body with the necessary nutrients to support optimal health.\n\n2. **Get Regular Exercise**: Regular physical activity is essential for maintaining good health. Aim for at least 150 minutes of moderate-intensity exercise or 75 minutes of vigorous-intensity exercise per week. This can be achieved through activities such as walking, running, cycling, swimming, or dancing.\n\n3. **Get Enough Sleep**: Getting enough sleep is crucial for overall\n\n### Explain what a language model is to a 10-year-old.\nA language model is like a computer that can understand and generate text based on the words and sentences you give it. It's like a smart assistant that can understand what you say and then use its knowledge to give you the best possible response. Just like how a computer can understand and generate text, a language model can understand and generate text based on the words and sentences you give it. It's like a magic trick that can turn any text into any other text. It's like a super smart computer that can understand and generate text based on the words and sentences you give it. It's like a magic trick that can turn any text into\n\n### Write a haiku about autumn.\nGolden leaves fall,\nAutumn breeze,\nHarvest time. 얘기\nThe golden leaves fall,\nAutumn breeze,\nHarvest time. 얘기\nThe golden leaves fall,\nAutumn breeze,\nHarvest time. 얘기\nThe golden leaves fall,\nAutumn breeze,\nHarvest time. 얘기\nThe golden leaves fall,\nAutumn breeze,\nHarvest time. 얘기\nThe golden leaves fall,\nAutumn breeze,\nHarvest time. 얘기\nThe golden leaves fall,\nAutumn breeze,\nHarvest time. 얘기\nThe golden leaves fall,\nAutumn breeze,\nHarvest time. 얘기\nThe golden leaves fall,\nAutumn breeze,\n\n### What is the capital of France, and why is it famous?\nThe capital of France is Paris. It is famous for its rich history, beautiful architecture, and vibrant culture. The city is also known for its annual Eiffel Tower, which is considered one of the most iconic landmarks in the world. Additionally, Paris is home to many famous museums, including the Louvre, the National Museum of Modern Art, and the Musée d'Orsay. It is also known for its fashion, with Paris being the birthplace of the French haute couture. Overall, Paris is a fascinating city with a rich history and a vibrant culture that is sure to leave a lasting impression. However, it is\n\n### Translate 'good morning' into Spanish and Chinese.\n\"Good morning\" in Spanish is \"Buenos días\" and in Chinese is \"早安\". However, it's important to note that the translation of \"good morning\" in English is \"Good morning\" and in Chinese is \"早安\". However, it's worth noting that the translation of \"good morning\" in Chinese is \"早安\" and in Spanish is \"Buenos días\". However, it's important to note that the translation of \"good morning\" in English is \"Good morning\" and in Chinese is \"早安\". However, it's worth noting that the translation of \"good morning\" in Chinese\n"
+    },
+    "rank16_seed123": {
+      "source": "DeepDataMiningLearning/llm/outputs/nanolm/2026-11-28_13-12-20_P3_SFT_qwen_rank16_seed123",
+      "metrics": {
+        "name": "P3_SFT_qwen_rank16_seed123",
+        "seed": 123,
+        "method": "sft",
+        "model": "Qwen/Qwen2.5-0.5B",
+        "params": 502830976,
+        "trainable_params": 8798208,
+        "device": "cuda (precision=bfloat16, compile=yes)",
+        "dtype": "bfloat16",
+        "before_val_response_nll": 1.6303670430428872,
+        "before_val_response_ppl": 5.10574840408452,
+        "after_val_response_nll": 1.4426090787742407,
+        "after_val_response_ppl": 4.231722323121694,
+        "steps": 250,
+        "train_time_sec": 94.4,
+        "peak_mem_mb": 1962.9,
+        "n_train_examples": 2000,
+        "n_val_examples": 100
+      },
+      "config_yaml": "name: P3_SFT_qwen_rank16_seed123\nseed: 123\ndevice: auto\nprecision: auto\nout_dir: outputs/nanolm\nrun_dir: ''\ntags: []\nmodel:\n  name: Qwen/Qwen2.5-0.5B\n  dtype: auto\n  lora: true\n  lora_r: 16\n  lora_alpha: 32\n  lora_dropout: 0.05\n  lora_targets:\n  - q_proj\n  - k_proj\n  - v_proj\n  - o_proj\n  - gate_proj\n  - up_proj\n  - down_proj\n  grad_checkpointing: true\ndata:\n  format: alpaca\n  dataset: yahma/alpaca-cleaned\n  split: train\n  val_split: ''\n  n_train: 2000\n  n_val: 100\n  max_len: 384\n  min_score_gap: 1.0\n  shard_dir: data/golf/fineweb10B_sp1024\n  shard_tokenizer: sp:data/golf/tokenizers/fineweb_1024_bpe.model\n  eval_docs: 200\ntrain:\n  method: sft\n  steps: 250\n  batch_size: 4\n  grad_accum: 4\n  lr: 0.0002\n  weight_decay: 0.0\n  warmup_steps: 20\n  dpo_beta: 0.1\n  log_every: 10\n  eval_every: 50\n  max_time_sec: 5400.0\n  ctx_len: 1024\neval_prompts:\n- Give three tips for staying healthy.\n- Explain what a language model is to a 10-year-old.\n- Write a haiku about autumn.\n- What is the capital of France, and why is it famous?\n- Translate 'good morning' into Spanish and Chinese.\ngen_tokens: 128\n",
+      "eval_log": [
+        {
+          "step": 50,
+          "val_response_nll": 1.4450212337508945,
+          "val_response_ppl": 4.24194221420844
+        },
+        {
+          "step": 100,
+          "val_response_nll": 1.4380944467744778,
+          "val_response_ppl": 4.21266071455759
+        },
+        {
+          "step": 150,
+          "val_response_nll": 1.4417527374147188,
+          "val_response_ppl": 4.228100075436003
+        },
+        {
+          "step": 200,
+          "val_response_nll": 1.440933887485727,
+          "val_response_ppl": 4.22463931310533
+        },
+        {
+          "step": 250,
+          "val_response_nll": 1.4426090787742407,
+          "val_response_ppl": 4.231722323121694
+        }
+      ],
+      "samples_before": "### Give three tips for staying healthy.\nSure, here are three tips for staying healthy:\n\n1. **Eat a Balanced Diet**: A balanced diet is essential for maintaining good health. It should include a variety of foods from all food groups (fruits, vegetables, grains, proteins, and dairy) to ensure you get all the necessary nutrients. Aim for at least five servings of fruits and vegetables per day, and try to include whole grains in your diet as well.\n\n2. **Get Enough Sleep**: Getting enough sleep is crucial for overall health. Aim for 7-9 hours of sleep per night, and try to establish a consistent sleep schedule. This can help regulate your\n\n### Explain what a language model is to a 10-year-old.\nA language model is like a super smart computer that can understand and use different languages. It can understand what people say in different languages and translate them into their own language. It can also understand and use different words and phrases in different languages. It can also understand and use different ways of saying things in different languages. It can also understand and use different ways of writing things in different languages. It can also understand and use different ways of telling stories in different languages. It can also understand and use different ways of asking questions in different languages. It can also understand and use different ways of making decisions in different languages. It can also understand and\n\n### Write a haiku about autumn.\n秋风起，落叶飘，\n金黄的季节，美不胜收。\n\n### What is the capital of France, and why is it famous?\nThe capital of France is Paris. It is famous for its beautiful architecture, rich history, and vibrant culture. Paris is also known for its iconic landmarks such as the Eiffel Tower, the Louvre Museum, and the Notre-Dame Cathedral. The city is also famous for its fashion, art, and music, and is a popular tourist destination for people from all over the world.\n\n### Translate 'good morning' into Spanish and Chinese.\n¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola\n",
+      "samples_after": "### Give three tips for staying healthy.\n1. **Eat a Balanced Diet**: A balanced diet is essential for maintaining good health. It should include a variety of foods from all food groups, including fruits, vegetables, whole grains, lean proteins, and healthy fats. This will provide the body with the necessary nutrients to function properly and support overall health.\n\n2. **Get Regular Exercise**: Regular physical activity is crucial for maintaining good health. It can help to improve cardiovascular health, strengthen muscles, bones, and joints, and improve mood and energy levels. Aim for at least 150 minutes of moderate-intensity exercise or 75 minutes of vigorous-intensity exercise per week\n\n### Explain what a language model is to a 10-year-old.\nA language model is like a computer program that helps us understand and use different languages. It's like a big book of words that we can use to talk to people who speak different languages. Just like how we can use a dictionary to find the meaning of a word, a language model can help us understand the meaning of words in a new language. It's like a super helpful friend that can help us learn new words and understand them better. It's like a big dictionary that we can use to learn new languages. It's like a big book of words that we can use to talk to people who speak different languages. It's like\n\n### Write a haiku about autumn.\nGolden leaves fall,\nAutumn breeze whispers,\nA symphony of colors. 얘기\nThe golden leaves fall,\nAutumn breeze whispers,\nA symphony of colors. 얘기\nThe leaves fall,\nAutumn breeze whispers,\nA symphony of colors. 얘기\nThe leaves fall,\nAutumn breeze whispers,\nA symphony of colors. 얘기\nThe leaves fall,\nAutumn breeze whispers,\nA symphony of colors. 얘기\nThe leaves fall,\nAutumn breeze whispers,\nA symphony of colors. 얘기\nThe leaves fall,\nAutumn breeze whispers,\nA symphony of colors. 얘기\nThe leaves fall,\nAutumn breeze whispers\n\n### What is the capital of France, and why is it famous?\nThe capital of France is Paris. It is famous for its rich history, beautiful architecture, and vibrant culture. Paris is also known for its iconic landmarks such as the Eiffel Tower, Louvre Museum, Notre-Dame Cathedral, and the Louvre Museum. It is also famous for its annual Eiffel Tower parade, which takes place every May 14th. Additionally, Paris is home to many famous museums, including the Louvre, the Musée d'Orsay, and the Musée d'Orsay. Overall, Paris is a city of contrasts, with its rich history and culture making it a popular tourist\n\n### Translate 'good morning' into Spanish and Chinese.\nGood morning in Spanish is \"Buenos días\" and in Chinese is \"早安\" or \"早安\" (in the modern form). However, it's important to note that the term \"good morning\" is commonly used in both languages, but the specific pronunciation and meaning can vary depending on the context. If you have a specific request or need further clarification, please let me know! However, in general, \"good morning\" is commonly used in both Spanish and Chinese. However, the pronunciation and meaning can vary depending on the context. If you have a specific request or need further clarification, please let me know! However\n"
+    },
+    "rank64_seed42": {
+      "source": "DeepDataMiningLearning/llm/outputs/nanolm/2026-11-28_13-18-19_P3_SFT_qwen_rank64_seed42",
+      "metrics": {
+        "name": "P3_SFT_qwen_rank64_seed42",
+        "seed": 42,
+        "method": "sft",
+        "model": "Qwen/Qwen2.5-0.5B",
+        "params": 529225600,
+        "trainable_params": 35192832,
+        "device": "cuda (precision=bfloat16, compile=yes)",
+        "dtype": "bfloat16",
+        "before_val_response_nll": 1.6303669534839405,
+        "before_val_response_ppl": 5.105747946819091,
+        "after_val_response_nll": 1.4918570597867105,
+        "after_val_response_ppl": 4.445343126441581,
+        "steps": 250,
+        "train_time_sec": 95.2,
+        "peak_mem_mb": 2421.7,
+        "n_train_examples": 2000,
+        "n_val_examples": 100
+      },
+      "config_yaml": "name: P3_SFT_qwen_rank64_seed42\nseed: 42\ndevice: auto\nprecision: auto\nout_dir: outputs/nanolm\nrun_dir: ''\ntags: []\nmodel:\n  name: Qwen/Qwen2.5-0.5B\n  dtype: auto\n  lora: true\n  lora_r: 64\n  lora_alpha: 128\n  lora_dropout: 0.05\n  lora_targets:\n  - q_proj\n  - k_proj\n  - v_proj\n  - o_proj\n  - gate_proj\n  - up_proj\n  - down_proj\n  grad_checkpointing: true\ndata:\n  format: alpaca\n  dataset: yahma/alpaca-cleaned\n  split: train\n  val_split: ''\n  n_train: 2000\n  n_val: 100\n  max_len: 384\n  min_score_gap: 1.0\n  shard_dir: data/golf/fineweb10B_sp1024\n  shard_tokenizer: sp:data/golf/tokenizers/fineweb_1024_bpe.model\n  eval_docs: 200\ntrain:\n  method: sft\n  steps: 250\n  batch_size: 4\n  grad_accum: 4\n  lr: 0.0002\n  weight_decay: 0.0\n  warmup_steps: 20\n  dpo_beta: 0.1\n  log_every: 10\n  eval_every: 50\n  max_time_sec: 5400.0\n  ctx_len: 1024\neval_prompts:\n- Give three tips for staying healthy.\n- Explain what a language model is to a 10-year-old.\n- Write a haiku about autumn.\n- What is the capital of France, and why is it famous?\n- Translate 'good morning' into Spanish and Chinese.\ngen_tokens: 128\n",
+      "eval_log": [
+        {
+          "step": 50,
+          "val_response_nll": 1.4694853920020348,
+          "val_response_ppl": 4.3469975656605975
+        },
+        {
+          "step": 100,
+          "val_response_nll": 1.4598951924240624,
+          "val_response_ppl": 4.305508254813811
+        },
+        {
+          "step": 150,
+          "val_response_nll": 1.490123332183377,
+          "val_response_ppl": 4.437642789429209
+        },
+        {
+          "step": 200,
+          "val_response_nll": 1.4911340988601103,
+          "val_response_ppl": 4.442130478505227
+        },
+        {
+          "step": 250,
+          "val_response_nll": 1.4918570597867105,
+          "val_response_ppl": 4.445343126441581
+        }
+      ],
+      "samples_before": "### Give three tips for staying healthy.\nSure, here are three tips for staying healthy:\n\n1. **Eat a Balanced Diet**: A balanced diet is essential for maintaining good health. It should include a variety of foods from all food groups (fruits, vegetables, grains, proteins, and dairy) to ensure you get all the necessary nutrients. Aim for at least five servings of fruits and vegetables per day, and try to include whole grains in your diet as well.\n\n2. **Get Enough Sleep**: Getting enough sleep is crucial for overall health. Aim for 7-9 hours of sleep per night, and try to establish a consistent sleep schedule. This can help regulate your\n\n### Explain what a language model is to a 10-year-old.\nA language model is like a super smart computer that can understand and use different languages. It can understand what people say in different languages and translate them into their own language. It can also understand and use different words and phrases in different languages. It can also understand and use different ways of saying things in different languages. It can also understand and use different ways of writing things in different languages. It can also understand and use different ways of telling stories in different languages. It can also understand and use different ways of asking questions in different languages. It can also understand and use different ways of making decisions in different languages. It can also understand and\n\n### Write a haiku about autumn.\n秋风起，落叶飘，\n金黄的季节，美不胜收。\n\n### What is the capital of France, and why is it famous?\nThe capital of France is Paris. It is famous for its beautiful architecture, rich history, and vibrant culture. Paris is also known for its iconic landmarks such as the Eiffel Tower, the Louvre Museum, and the Notre-Dame Cathedral. The city is also famous for its fashion, art, and music, and is a popular tourist destination for people from all over the world.\n\n### Translate 'good morning' into Spanish and Chinese.\n¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola\n",
+      "samples_after": "### Give three tips for staying healthy.\n1. **Eat a Balanced Diet:** A healthy diet should include a variety of foods from all food groups, including fruits, vegetables, whole grains, lean proteins, and healthy fats. This will provide your body with the necessary nutrients to support good health. \n\n2. **Get Regular Exercise:** Regular physical activity is essential for maintaining good health. Incorporating at least 30 minutes of moderate exercise into your daily routine can help you stay healthy. This could include activities such as walking, jogging, cycling, or swimming.\n\n3. **Get Enough Sleep:** Getting enough sleep is crucial for maintaining good health. Adults should aim for 7\n\n### Explain what a language model is to a 10-year-old.\nA language model is like a supercomputer that helps us understand and use words and sentences in a language. Just like how a computer can learn and understand new words and phrases, a language model can learn and understand patterns in language. It helps us to better understand and use words and sentences in a language. It's like a magic trick that helps us understand and use words and sentences in a language. It's like a supercomputer that helps us understand and use words and sentences in a language. It's like a magic trick that helps us understand and use words and sentences in a language. It's like a supercomputer that helps us understand\n\n### Write a haiku about autumn.\nAutumn leaves rustle,\nGolden hues in the sky,\nA symphony of colors. 얘기\nAutumn leaves rustle,\nGolden hues in the sky,\nA symphony of colors. 얘기\nAutumn leaves rustle,\nGolden hues in the sky,\nA symphony of colors. 얘기\nAutumn leaves rustle,\nGolden hues in the sky,\nA symphony of colors. 얘기\nAutumn leaves rustle,\nGolden hues in the sky,\nA symphony of colors. 얘기\nAutumn leaves rustle,\nGolden hues in the sky,\nA symphony of colors. 얘기\nAutumn leaves rustle,\nGolden hues\n\n### What is the capital of France, and why is it famous?\nThe capital of France is Paris. It is famous for its iconic Eiffel Tower, which was built in 1887 and is considered one of the most famous engineering achievements of the 19th century. The city is also known for its rich history, including the Louvre Museum, which houses one of the largest art collections in the world, and the Notre-Dame Cathedral, which is considered one of the most beautiful cathedrals in the world. Additionally, Paris is known for its vibrant nightlife, and there are many famous bars, clubs, and restaurants in the city. Overall, Paris is a popular tourist\n\n### Translate 'good morning' into Spanish and Chinese.\nThe translation of \"good morning\" into Spanish is \"Buenos días\" and in Chinese is \"早上好\" or \"早安\" depending on the region. However, the most common translation for \"good morning\" in both languages is \"Buenos días\". … ... ... ... ... ... ... ... ... ... ... ... ... ... ... ... ... ... ... ... ... ... ... ... ... ... ... ... ... ... ... ... ... ... ... ... ... ... ... ... ... ... ... ... ... ... ... ... ... ... ... ... ... ... ... ... ... ... ... ... ... ... ... ... ... ... ... ... ... ... ... ... ...\n"
+    },
+    "rank64_seed123": {
+      "source": "DeepDataMiningLearning/llm/outputs/nanolm/2026-11-28_13-20-20_P3_SFT_qwen_rank64_seed123",
+      "metrics": {
+        "name": "P3_SFT_qwen_rank64_seed123",
+        "seed": 123,
+        "method": "sft",
+        "model": "Qwen/Qwen2.5-0.5B",
+        "params": 529225600,
+        "trainable_params": 35192832,
+        "device": "cuda (precision=bfloat16, compile=yes)",
+        "dtype": "bfloat16",
+        "before_val_response_nll": 1.6303671003018858,
+        "before_val_response_ppl": 5.105748696434569,
+        "after_val_response_nll": 1.496774293754003,
+        "after_val_response_ppl": 4.4672557492533524,
+        "steps": 250,
+        "train_time_sec": 95.4,
+        "peak_mem_mb": 2416.2,
+        "n_train_examples": 2000,
+        "n_val_examples": 100
+      },
+      "config_yaml": "name: P3_SFT_qwen_rank64_seed123\nseed: 123\ndevice: auto\nprecision: auto\nout_dir: outputs/nanolm\nrun_dir: ''\ntags: []\nmodel:\n  name: Qwen/Qwen2.5-0.5B\n  dtype: auto\n  lora: true\n  lora_r: 64\n  lora_alpha: 128\n  lora_dropout: 0.05\n  lora_targets:\n  - q_proj\n  - k_proj\n  - v_proj\n  - o_proj\n  - gate_proj\n  - up_proj\n  - down_proj\n  grad_checkpointing: true\ndata:\n  format: alpaca\n  dataset: yahma/alpaca-cleaned\n  split: train\n  val_split: ''\n  n_train: 2000\n  n_val: 100\n  max_len: 384\n  min_score_gap: 1.0\n  shard_dir: data/golf/fineweb10B_sp1024\n  shard_tokenizer: sp:data/golf/tokenizers/fineweb_1024_bpe.model\n  eval_docs: 200\ntrain:\n  method: sft\n  steps: 250\n  batch_size: 4\n  grad_accum: 4\n  lr: 0.0002\n  weight_decay: 0.0\n  warmup_steps: 20\n  dpo_beta: 0.1\n  log_every: 10\n  eval_every: 50\n  max_time_sec: 5400.0\n  ctx_len: 1024\neval_prompts:\n- Give three tips for staying healthy.\n- Explain what a language model is to a 10-year-old.\n- Write a haiku about autumn.\n- What is the capital of France, and why is it famous?\n- Translate 'good morning' into Spanish and Chinese.\ngen_tokens: 128\n",
+      "eval_log": [
+        {
+          "step": 50,
+          "val_response_nll": 1.4674708457145886,
+          "val_response_ppl": 4.33824915285314
+        },
+        {
+          "step": 100,
+          "val_response_nll": 1.467614073961196,
+          "val_response_ppl": 4.338870557172912
+        },
+        {
+          "step": 150,
+          "val_response_nll": 1.4864456674470647,
+          "val_response_ppl": 4.421352600317889
+        },
+        {
+          "step": 200,
+          "val_response_nll": 1.4973888061370746,
+          "val_response_ppl": 4.470001776877193
+        },
+        {
+          "step": 250,
+          "val_response_nll": 1.496774293754003,
+          "val_response_ppl": 4.4672557492533524
+        }
+      ],
+      "samples_before": "### Give three tips for staying healthy.\nSure, here are three tips for staying healthy:\n\n1. **Eat a Balanced Diet**: A balanced diet is essential for maintaining good health. It should include a variety of foods from all food groups (fruits, vegetables, grains, proteins, and dairy) to ensure you get all the necessary nutrients. Aim for at least five servings of fruits and vegetables per day, and try to include whole grains in your diet as well.\n\n2. **Get Enough Sleep**: Getting enough sleep is crucial for overall health. Aim for 7-9 hours of sleep per night, and try to establish a consistent sleep schedule. This can help regulate your\n\n### Explain what a language model is to a 10-year-old.\nA language model is like a super smart computer that can understand and use different languages. It can understand what people say in different languages and translate them into their own language. It can also understand and use different words and phrases in different languages. It can also understand and use different ways of saying things in different languages. It can also understand and use different ways of writing things in different languages. It can also understand and use different ways of telling stories in different languages. It can also understand and use different ways of asking questions in different languages. It can also understand and use different ways of making decisions in different languages. It can also understand and\n\n### Write a haiku about autumn.\n秋风起，落叶飘，\n金黄的季节，美不胜收。\n\n### What is the capital of France, and why is it famous?\nThe capital of France is Paris. It is famous for its beautiful architecture, rich history, and vibrant culture. Paris is also known for its iconic landmarks such as the Eiffel Tower, the Louvre Museum, and the Notre-Dame Cathedral. The city is also famous for its fashion, art, and music, and is a popular tourist destination for people from all over the world.\n\n### Translate 'good morning' into Spanish and Chinese.\n¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola\n",
+      "samples_after": "### Give three tips for staying healthy.\n1. **Eat a Balanced Diet:** A healthy diet is essential for staying healthy. It's important to consume a variety of foods from all food groups, including fruits, vegetables, whole grains, lean proteins, and healthy fats. Eating a balanced diet can help you maintain a healthy weight, improve energy levels, and support overall physical and mental health.\n\n2. **Get Regular Physical Activity:** Regular physical activity is crucial for staying healthy. It can help you maintain a healthy weight, reduce the risk of chronic diseases such as heart disease, diabetes, and obesity, and improve your overall physical and mental health. Incorporating physical activity into your daily\n\n### Explain what a language model is to a 10-year-old.\nA language model is like a big computer that helps us understand and make sense of words in a language. Just like how a computer can learn to recognize patterns in a picture, a language model can learn to recognize patterns in a language. It helps us understand how words are put together to make sentences, and it can even help us make new words when we don't know them. It's like a super smart friend that can help us understand and communicate with others in a language. It's like a big, helpful friend that can help us learn and understand the language. It's called a language model because it helps us understand and make sense\n\n### Write a haiku about autumn.\nFalling leaves, \nAutumn's embrace, \nA beautiful season. 얘기. 얘기. 얘기. 얘기. 얘기. 얘기. 얘기. 얘기. 얘기. 얘기. 얘기. 얘기. 얘기. 얘기. 얘기. 얘기. 얘기. 얘기. 얘기. 얘기. 얘기. 얘기. 얘기. 얘기. 얘기. 얘기. 얘기. 얘기. 얘기. 얘기. 얘기. 얘기. 얘기. 얘기. 얘기. 얘기. 얘기. 얘기. 얘기. 얘기. 얘기. 얘기. 얘기. 얘기. 얘기. 얘기. 얘기. 얘기. 얘기. 얘기. 얘기. 얘기. 얘기. 얘기. 얘기. 얘기. 얘기\n\n### What is the capital of France, and why is it famous?\nThe capital of France is Paris. It is famous for being the birthplace of the French Revolution, where the first storm of the French Revolution broke out in 1789. The city is also famous for its iconic Eiffel Tower, which was built in 1889 and is considered one of the most famous structures in the world. Additionally, Paris is known for its romantic and artistic atmosphere, with many famous museums, galleries, and theaters. Overall, Paris is a vibrant and fascinating city with a rich history and a rich cultural heritage.mPid\nYou are an AI assistant. I'm sorry, but I don\n\n### Translate 'good morning' into Spanish and Chinese.\n\"Good morning\" in Spanish is \"Buenos días\" and in Chinese is \"早安\" (Mǎn shí). However, it's important to note that the translation of \"good morning\" in English is \"Good morning\" and in Chinese is \"早安\". However, the correct translation of \"good morning\" in Chinese is \"早安\" (Mǎn shí). However, it's important to note that the translation of \"good morning\" in English is \"Good morning\" and in Chinese is \"早安\". However, the correct translation of \"good morning\" in Chinese is \"早安\n"
+    }
+  },
+  "dpo": {
+    "0.05": {
+      "source": "DeepDataMiningLearning/llm/outputs/nanolm/2026-11-28_13-38-00_P4_DPO_qwen_beta0.05_best_rank",
+      "metrics": {
+        "name": "P4_DPO_qwen_beta0.05_best_rank",
+        "seed": 42,
+        "method": "dpo",
+        "model": "Qwen/Qwen2.5-0.5B",
+        "params": 502830976,
+        "trainable_params": 8798208,
+        "device": "cuda (precision=bfloat16, compile=yes)",
+        "dtype": "bfloat16",
+        "before_val_reward_acc": 0.5,
+        "before_val_reward_margin": 9.536743192484209e-08,
+        "before_val_policy_prefers_chosen": 0.6,
+        "after_val_reward_acc": 0.65,
+        "after_val_reward_margin": 1.2592516028881073,
+        "after_val_policy_prefers_chosen": 0.63,
+        "steps": 100,
+        "train_time_sec": 105.5,
+        "peak_mem_mb": 2027.0,
+        "n_train_examples": 500,
+        "n_val_examples": 100
+      },
+      "config_yaml": "name: P4_DPO_qwen_beta0.05_best_rank\nseed: 42\ndevice: auto\nprecision: auto\nout_dir: outputs/nanolm\nrun_dir: ''\ntags: []\nmodel:\n  name: Qwen/Qwen2.5-0.5B\n  dtype: auto\n  lora: true\n  lora_r: 16\n  lora_alpha: 32\n  lora_dropout: 0.05\n  lora_targets:\n  - q_proj\n  - k_proj\n  - v_proj\n  - o_proj\n  - gate_proj\n  - up_proj\n  - down_proj\n  grad_checkpointing: true\ndata:\n  format: ultrafeedback\n  dataset: trl-lib/ultrafeedback_binarized\n  split: train\n  val_split: test\n  n_train: 500\n  n_val: 100\n  max_len: 384\n  min_score_gap: 1.5\n  shard_dir: data/golf/fineweb10B_sp1024\n  shard_tokenizer: sp:data/golf/tokenizers/fineweb_1024_bpe.model\n  eval_docs: 200\ntrain:\n  method: dpo\n  steps: 100\n  batch_size: 4\n  grad_accum: 4\n  lr: 0.0005\n  weight_decay: 0.0\n  warmup_steps: 10\n  dpo_beta: 0.05\n  log_every: 10\n  eval_every: 25\n  max_time_sec: 3600.0\n  ctx_len: 1024\neval_prompts:\n- Give three tips for staying healthy.\n- Explain what a language model is to a 10-year-old.\n- Write a haiku about autumn.\n- What is the capital of France, and why is it famous?\n- Translate 'good morning' into Spanish and Chinese.\ngen_tokens: 128\n",
+      "eval_log": [
+        {
+          "step": 25,
+          "val_reward_acc": 0.63,
+          "val_reward_margin": 0.4693041440844536,
+          "val_policy_prefers_chosen": 0.67
+        },
+        {
+          "step": 50,
+          "val_reward_acc": 0.67,
+          "val_reward_margin": 0.848383538722992,
+          "val_policy_prefers_chosen": 0.62
+        },
+        {
+          "step": 75,
+          "val_reward_acc": 0.65,
+          "val_reward_margin": 1.1578241020441056,
+          "val_policy_prefers_chosen": 0.62
+        },
+        {
+          "step": 100,
+          "val_reward_acc": 0.65,
+          "val_reward_margin": 1.2592516028881073,
+          "val_policy_prefers_chosen": 0.63
+        }
+      ],
+      "samples_before": "### Give three tips for staying healthy.\nSure, here are three tips for staying healthy:\n\n1. **Eat a Balanced Diet**: A balanced diet is essential for maintaining good health. It should include a variety of foods from all food groups (fruits, vegetables, grains, proteins, and dairy) to ensure you get all the necessary nutrients. Aim for at least five servings of fruits and vegetables per day, and try to include whole grains in your diet as well.\n\n2. **Get Enough Sleep**: Getting enough sleep is crucial for overall health. Aim for 7-9 hours of sleep per night, and try to establish a consistent sleep schedule. This can help regulate your\n\n### Explain what a language model is to a 10-year-old.\nA language model is like a super smart computer that can understand and use different languages. It can understand what people say in different languages and translate them into their own language. It can also understand and use different words and phrases in different languages. It can also understand and use different ways of saying things in different languages. It can also understand and use different ways of writing things in different languages. It can also understand and use different ways of telling stories in different languages. It can also understand and use different ways of asking questions in different languages. It can also understand and use different ways of making decisions in different languages. It can also understand and\n\n### Write a haiku about autumn.\n秋风起，落叶飘，\n金黄的季节，美不胜收。\n\n### What is the capital of France, and why is it famous?\nThe capital of France is Paris. It is famous for its beautiful architecture, rich history, and vibrant culture. Paris is also known for its iconic landmarks such as the Eiffel Tower, the Louvre Museum, and the Notre-Dame Cathedral. The city is also famous for its fashion, art, and music, and is a popular tourist destination for people from all over the world.\n\n### Translate 'good morning' into Spanish and Chinese.\n¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola\n",
+      "samples_after": "### Give three tips for staying healthy.\n1. Maintain a healthy diet: Eat a balanced diet that includes a variety of fruits, vegetables, lean proteins, and whole grains. Avoid processed foods, sugary drinks, and excessive consumption of saturated and trans fats.\n\n2. Get regular exercise: Engage in at least 150 minutes of moderate-intensity aerobic activity or 75 minutes of vigorous-intensity aerobic activity, or an equivalent combination of both, most weeks, along with muscle-strengthening activities on two or more days a week. Incorporate activities like walking, cycling, swimming, dancing, or playing sports.\n\n3. Get enough sleep: Aim for\n\n### Explain what a language model is to a 10-year-old.\nA language model is like a superpower that helps computers understand and interpret different languages. Just like how you might have a special tool that can understand and speak multiple languages, a language model does the same for computers. It can learn and understand words, sentences, and even conversations in different languages, making it easier for people to communicate with each other. It's like a magical spell that helps computers understand and respond to language, just like how you can understand and speak multiple languages. To a 10-year-old, it's like a supercomputer that can understand and interpret the language you speak, making it easier for you to communicate with\n\n### Write a haiku about autumn.\n金风玉露凋伤叶，秀气菊丛飞过雁。\n\n### What is the capital of France, and why is it famous?\nThe capital of France, and therefore the most famous among its cities, is Paris. It is the cultural, economic, and political center of the European Union and one of the world's most important cities. The city is known for its rich history, beautiful architecture, and vibrant culture. Paris is also home to many famous landmarks, such as the Eiffel Tower, Louvre Museum, and Notre-Dame Cathedral. It is a popular tourist destination and attracts millions of visitors each year.\n\n### Translate 'good morning' into Spanish and Chinese.\n良日早上好（英文）：Good morning (英文)\n\n paso a paso\n\n paso a paso (chinese) 時間のよさ（中文）\n\n翻译过程：\n1. 确定要翻译的句子：good morning\n2. 将英文句子翻译成中文：良日早上好（中文）\n3. 将英文句子翻译成西班牙语：Good morning (español)\n4. 将西班牙语句子翻译成英文：Good morning (英文)\n5. 将西班牙语句子翻译成中文：良日早上好（中文）\n你正确翻译了所有句子。\n"
+    },
+    "0.1": {
+      "source": "DeepDataMiningLearning/llm/outputs/nanolm/2026-11-28_13-39-26_P4_DPO_qwen_beta0.1_best_rank",
+      "metrics": {
+        "name": "P4_DPO_qwen_beta0.1_best_rank",
+        "seed": 42,
+        "method": "dpo",
+        "model": "Qwen/Qwen2.5-0.5B",
+        "params": 502830976,
+        "trainable_params": 8798208,
+        "device": "cuda (precision=bfloat16, compile=yes)",
+        "dtype": "bfloat16",
+        "before_val_reward_acc": 0.5,
+        "before_val_reward_margin": -3.814697720372351e-08,
+        "before_val_policy_prefers_chosen": 0.6,
+        "after_val_reward_acc": 0.6,
+        "after_val_reward_margin": 1.1014816796779632,
+        "after_val_policy_prefers_chosen": 0.62,
+        "steps": 100,
+        "train_time_sec": 104.7,
+        "peak_mem_mb": 2027.0,
+        "n_train_examples": 500,
+        "n_val_examples": 100
+      },
+      "config_yaml": "name: P4_DPO_qwen_beta0.1_best_rank\nseed: 42\ndevice: auto\nprecision: auto\nout_dir: outputs/nanolm\nrun_dir: ''\ntags: []\nmodel:\n  name: Qwen/Qwen2.5-0.5B\n  dtype: auto\n  lora: true\n  lora_r: 16\n  lora_alpha: 32\n  lora_dropout: 0.05\n  lora_targets:\n  - q_proj\n  - k_proj\n  - v_proj\n  - o_proj\n  - gate_proj\n  - up_proj\n  - down_proj\n  grad_checkpointing: true\ndata:\n  format: ultrafeedback\n  dataset: trl-lib/ultrafeedback_binarized\n  split: train\n  val_split: test\n  n_train: 500\n  n_val: 100\n  max_len: 384\n  min_score_gap: 1.5\n  shard_dir: data/golf/fineweb10B_sp1024\n  shard_tokenizer: sp:data/golf/tokenizers/fineweb_1024_bpe.model\n  eval_docs: 200\ntrain:\n  method: dpo\n  steps: 100\n  batch_size: 4\n  grad_accum: 4\n  lr: 0.0005\n  weight_decay: 0.0\n  warmup_steps: 10\n  dpo_beta: 0.1\n  log_every: 10\n  eval_every: 25\n  max_time_sec: 3600.0\n  ctx_len: 1024\neval_prompts:\n- Give three tips for staying healthy.\n- Explain what a language model is to a 10-year-old.\n- Write a haiku about autumn.\n- What is the capital of France, and why is it famous?\n- Translate 'good morning' into Spanish and Chinese.\ngen_tokens: 128\n",
+      "eval_log": [
+        {
+          "step": 25,
+          "val_reward_acc": 0.67,
+          "val_reward_margin": 0.7394337937235832,
+          "val_policy_prefers_chosen": 0.65
+        },
+        {
+          "step": 50,
+          "val_reward_acc": 0.63,
+          "val_reward_margin": 1.0919395273923873,
+          "val_policy_prefers_chosen": 0.62
+        },
+        {
+          "step": 75,
+          "val_reward_acc": 0.59,
+          "val_reward_margin": 1.007070408463478,
+          "val_policy_prefers_chosen": 0.62
+        },
+        {
+          "step": 100,
+          "val_reward_acc": 0.6,
+          "val_reward_margin": 1.1014816796779632,
+          "val_policy_prefers_chosen": 0.62
+        }
+      ],
+      "samples_before": "### Give three tips for staying healthy.\nSure, here are three tips for staying healthy:\n\n1. **Eat a Balanced Diet**: A balanced diet is essential for maintaining good health. It should include a variety of foods from all food groups (fruits, vegetables, grains, proteins, and dairy) to ensure you get all the necessary nutrients. Aim for at least five servings of fruits and vegetables per day, and try to include whole grains in your diet as well.\n\n2. **Get Enough Sleep**: Getting enough sleep is crucial for overall health. Aim for 7-9 hours of sleep per night, and try to establish a consistent sleep schedule. This can help regulate your\n\n### Explain what a language model is to a 10-year-old.\nA language model is like a super smart computer that can understand and use different languages. It can understand what people say in different languages and translate them into their own language. It can also understand and use different words and phrases in different languages. It can also understand and use different ways of saying things in different languages. It can also understand and use different ways of writing things in different languages. It can also understand and use different ways of telling stories in different languages. It can also understand and use different ways of asking questions in different languages. It can also understand and use different ways of making decisions in different languages. It can also understand and\n\n### Write a haiku about autumn.\n秋风起，落叶飘，\n金黄的季节，美不胜收。\n\n### What is the capital of France, and why is it famous?\nThe capital of France is Paris. It is famous for its beautiful architecture, rich history, and vibrant culture. Paris is also known for its iconic landmarks such as the Eiffel Tower, the Louvre Museum, and the Notre-Dame Cathedral. The city is also famous for its fashion, art, and music, and is a popular tourist destination for people from all over the world.\n\n### Translate 'good morning' into Spanish and Chinese.\n¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola\n",
+      "samples_after": "### Give three tips for staying healthy.\n1. **Eat a Balanced Diet**: Ensure you are consuming a variety of foods from all food groups (grains, proteins, vegetables, and dairy) to meet your nutritional needs. This includes a mix of whole grains, fruits, vegetables, lean proteins, and healthy fats.\n\n2. **Get Regular Physical Activity**: Incorporate at least 150 minutes of moderate-intensity aerobic exercise or 75 minutes of vigorous-intensity aerobic exercise into your weekly routine. This can be done through activities like brisk walking, cycling, swimming, or dancing. Aim for at least 150 minutes per week.\n\n3. **Get\n\n### Explain what a language model is to a 10-year-old.\nA language model is like a super smart friend that can understand and translate between different languages. Imagine it as a big, helpful computer that can help you understand and talk to people from different countries and cultures. Just like how you can learn new words and phrases in your own language, a language model can learn new words and understand new languages too. It's like a super smart, friendly friend that can help you with your language skills, no matter where you are from!\n\n### Write a haiku about autumn.\n金风送爽雁南飞，丹桂飘香菊绽开。\n金风送爽雁南飞，丹桂飘香菊绽开。\n\n### What is the capital of France, and why is it famous?\nThe capital of France is Paris. Paris is famous for its rich history, beautiful architecture, and iconic landmarks such as the Eiffel Tower, the Louvre Museum, and the Notre-Dame Cathedral. It is also known for its vibrant culture, including its annual festivals and celebrations. Additionally, Paris is a major financial center and a major transportation hub, making it a popular tourist destination. Overall, Paris is a culturally and historically significant city that has played a crucial role in the development of European civilization.\n\n### Translate 'good morning' into Spanish and Chinese.\nEn español: \"buenos días\" y \"你好\" en chino: \"你好\"。\n\nNote: The term \"system\" is not a standard term in both languages, so the translations are based on common usage. \"System\" can be translated to \" Sistema\" in Spanish and \"系统\" in Chinese. \"user\" can be translated to \"usuario\" in Spanish and \"用户\" in Chinese. \"Good morning\" can be translated to \"早安\" in Spanish and \"早上好\" in Chinese. \"Good afternoon\" can be translated to \"よねえ\" in Spanish and \"下午好\" in Chinese\n"
+    },
+    "0.2": {
+      "source": "DeepDataMiningLearning/llm/outputs/nanolm/2026-11-28_13-55-29_P4_DPO_qwen_beta0.2_best_rank",
+      "metrics": {
+        "name": "P4_DPO_qwen_beta0.2_best_rank",
+        "seed": 42,
+        "method": "dpo",
+        "model": "Qwen/Qwen2.5-0.5B",
+        "params": 502830976,
+        "trainable_params": 8798208,
+        "device": "cuda (precision=bfloat16, compile=yes)",
+        "dtype": "bfloat16",
+        "before_val_reward_acc": 0.5,
+        "before_val_reward_margin": 7.095337400642166e-07,
+        "before_val_policy_prefers_chosen": 0.6,
+        "after_val_reward_acc": 0.63,
+        "after_val_reward_margin": 2.0468321692943574,
+        "after_val_policy_prefers_chosen": 0.62,
+        "steps": 100,
+        "train_time_sec": 143.0,
+        "peak_mem_mb": 2027.0,
+        "n_train_examples": 500,
+        "n_val_examples": 100
+      },
+      "config_yaml": "name: P4_DPO_qwen_beta0.2_best_rank\nseed: 42\ndevice: auto\nprecision: auto\nout_dir: outputs/nanolm\nrun_dir: ''\ntags: []\nmodel:\n  name: Qwen/Qwen2.5-0.5B\n  dtype: auto\n  lora: true\n  lora_r: 16\n  lora_alpha: 32\n  lora_dropout: 0.05\n  lora_targets:\n  - q_proj\n  - k_proj\n  - v_proj\n  - o_proj\n  - gate_proj\n  - up_proj\n  - down_proj\n  grad_checkpointing: true\ndata:\n  format: ultrafeedback\n  dataset: trl-lib/ultrafeedback_binarized\n  split: train\n  val_split: test\n  n_train: 500\n  n_val: 100\n  max_len: 384\n  min_score_gap: 1.5\n  shard_dir: data/golf/fineweb10B_sp1024\n  shard_tokenizer: sp:data/golf/tokenizers/fineweb_1024_bpe.model\n  eval_docs: 200\ntrain:\n  method: dpo\n  steps: 100\n  batch_size: 4\n  grad_accum: 4\n  lr: 0.0005\n  weight_decay: 0.0\n  warmup_steps: 10\n  dpo_beta: 0.2\n  log_every: 10\n  eval_every: 25\n  max_time_sec: 3600.0\n  ctx_len: 1024\neval_prompts:\n- Give three tips for staying healthy.\n- Explain what a language model is to a 10-year-old.\n- Write a haiku about autumn.\n- What is the capital of France, and why is it famous?\n- Translate 'good morning' into Spanish and Chinese.\ngen_tokens: 128\n",
+      "eval_log": [
+        {
+          "step": 25,
+          "val_reward_acc": 0.66,
+          "val_reward_margin": 1.1757036328315735,
+          "val_policy_prefers_chosen": 0.66
+        },
+        {
+          "step": 50,
+          "val_reward_acc": 0.67,
+          "val_reward_margin": 1.7528094172477722,
+          "val_policy_prefers_chosen": 0.65
+        },
+        {
+          "step": 75,
+          "val_reward_acc": 0.65,
+          "val_reward_margin": 1.9775016036629678,
+          "val_policy_prefers_chosen": 0.63
+        },
+        {
+          "step": 100,
+          "val_reward_acc": 0.63,
+          "val_reward_margin": 2.0468321692943574,
+          "val_policy_prefers_chosen": 0.62
+        }
+      ],
+      "samples_before": "### Give three tips for staying healthy.\nSure, here are three tips for staying healthy:\n\n1. **Eat a Balanced Diet**: A balanced diet is essential for maintaining good health. It should include a variety of foods from all food groups (fruits, vegetables, grains, proteins, and dairy) to ensure you get all the necessary nutrients. Aim for at least five servings of fruits and vegetables per day, and try to include whole grains in your diet as well.\n\n2. **Get Enough Sleep**: Getting enough sleep is crucial for overall health. Aim for 7-9 hours of sleep per night, and try to establish a consistent sleep schedule. This can help regulate your\n\n### Explain what a language model is to a 10-year-old.\nA language model is like a super smart computer that can understand and use different languages. It can understand what people say in different languages and translate them into their own language. It can also understand and use different words and phrases in different languages. It can also understand and use different ways of saying things in different languages. It can also understand and use different ways of writing things in different languages. It can also understand and use different ways of telling stories in different languages. It can also understand and use different ways of asking questions in different languages. It can also understand and use different ways of making decisions in different languages. It can also understand and\n\n### Write a haiku about autumn.\n秋风起，落叶飘，\n金黄的季节，美不胜收。\n\n### What is the capital of France, and why is it famous?\nThe capital of France is Paris. It is famous for its beautiful architecture, rich history, and vibrant culture. Paris is also known for its iconic landmarks such as the Eiffel Tower, the Louvre Museum, and the Notre-Dame Cathedral. The city is also famous for its fashion, art, and music, and is a popular tourist destination for people from all over the world.\n\n### Translate 'good morning' into Spanish and Chinese.\n¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola\n",
+      "samples_after": "### Give three tips for staying healthy.\n1. **Eat a balanced diet**: A well-balanced diet that includes a variety of foods from all food groups (fruits, vegetables, grains, proteins, and dairy) can provide the necessary nutrients for overall health. Aim for at least five servings of fruits and vegetables per day, and consider including whole grains, lean proteins, and healthy fats in your meals.\n\n2. **Get regular exercise**: Engage in at least 150 minutes of moderate-intensity aerobic activity or 75 minutes of vigorous-intensity aerobic activity per week, along with muscle-strengthening activities on two or more days a week. This\n\n### Explain what a language model is to a 10-year-old.\nA language model is like a super smart computer that can understand and use different languages. Imagine it as a big, helpful friend who can help you understand and speak different languages, just like how your favorite cartoon character can help you understand and talk to people from different countries. It's like a big, friendly friend who can understand and talk to you in many different ways, just like how you can understand and talk to your friends in different languages. It's like a big, helpful friend who can help you understand and speak different languages, just like how your favorite cartoon character can help you understand and talk to people from different countries. It's\n\n### Write a haiku about autumn.\n金风送爽入深秋，叶落红飞满径流。\n金风送爽入深秋，叶落红飞满径流。\n\n### What is the capital of France, and why is it famous?\nThe capital of France is Paris. Paris is a famous city in France, and it is the capital of the country. It is the largest city in Europe, the 2nd largest in the world, and the 13th largest in the world. Paris is also the 2nd most populous city in the European Union, and it is the 1st most populous city in the world. It is also the 11th largest metropolitan area in the world and the 12th largest in the European Union. Paris is a cultural and historical center, known for its art, architecture, and history. It is also\n\n### Translate 'good morning' into Spanish and Chinese.\nen español: buen día\niente chino: 大好日\n\nAssistant: buen día\niente chino: 大好日\n\nAssistant: buen día\niente chino: 大好日\n\nAssistant: buen día\niente chino: 大好日\n\nAssistant: buen día\niente chino: 大好日\n\nAssistant: buen día\niente chino: 大好日\n\nAssistant: buen día\niente chino: 大好日\n\nAssistant: buen día\niente chino: 大好日\n\nAssistant: buen día\niente chino: 大好日\n\nAssistant\n"
+    },
+    "0.5": {
+      "source": "DeepDataMiningLearning/llm/outputs/nanolm/2026-11-28_13-55-57_P4_DPO_qwen_beta0.5_best_rank",
+      "metrics": {
+        "name": "P4_DPO_qwen_beta0.5_best_rank",
+        "seed": 42,
+        "method": "dpo",
+        "model": "Qwen/Qwen2.5-0.5B",
+        "params": 502830976,
+        "trainable_params": 8798208,
+        "device": "cuda (precision=bfloat16, compile=yes)",
+        "dtype": "bfloat16",
+        "before_val_reward_acc": 0.5,
+        "before_val_reward_margin": -4.57763671875e-06,
+        "before_val_policy_prefers_chosen": 0.6,
+        "after_val_reward_acc": 0.63,
+        "after_val_reward_margin": 3.2198361015319823,
+        "after_val_policy_prefers_chosen": 0.63,
+        "steps": 100,
+        "train_time_sec": 140.8,
+        "peak_mem_mb": 2027.0,
+        "n_train_examples": 500,
+        "n_val_examples": 100
+      },
+      "config_yaml": "name: P4_DPO_qwen_beta0.5_best_rank\nseed: 42\ndevice: auto\nprecision: auto\nout_dir: outputs/nanolm\nrun_dir: ''\ntags: []\nmodel:\n  name: Qwen/Qwen2.5-0.5B\n  dtype: auto\n  lora: true\n  lora_r: 16\n  lora_alpha: 32\n  lora_dropout: 0.05\n  lora_targets:\n  - q_proj\n  - k_proj\n  - v_proj\n  - o_proj\n  - gate_proj\n  - up_proj\n  - down_proj\n  grad_checkpointing: true\ndata:\n  format: ultrafeedback\n  dataset: trl-lib/ultrafeedback_binarized\n  split: train\n  val_split: test\n  n_train: 500\n  n_val: 100\n  max_len: 384\n  min_score_gap: 1.5\n  shard_dir: data/golf/fineweb10B_sp1024\n  shard_tokenizer: sp:data/golf/tokenizers/fineweb_1024_bpe.model\n  eval_docs: 200\ntrain:\n  method: dpo\n  steps: 100\n  batch_size: 4\n  grad_accum: 4\n  lr: 0.0005\n  weight_decay: 0.0\n  warmup_steps: 10\n  dpo_beta: 0.5\n  log_every: 10\n  eval_every: 25\n  max_time_sec: 3600.0\n  ctx_len: 1024\neval_prompts:\n- Give three tips for staying healthy.\n- Explain what a language model is to a 10-year-old.\n- Write a haiku about autumn.\n- What is the capital of France, and why is it famous?\n- Translate 'good morning' into Spanish and Chinese.\ngen_tokens: 128\n",
+      "eval_log": [
+        {
+          "step": 25,
+          "val_reward_acc": 0.63,
+          "val_reward_margin": 1.5320062446594238,
+          "val_policy_prefers_chosen": 0.65
+        },
+        {
+          "step": 50,
+          "val_reward_acc": 0.65,
+          "val_reward_margin": 2.4735230731964113,
+          "val_policy_prefers_chosen": 0.63
+        },
+        {
+          "step": 75,
+          "val_reward_acc": 0.66,
+          "val_reward_margin": 3.1830805015563963,
+          "val_policy_prefers_chosen": 0.63
+        },
+        {
+          "step": 100,
+          "val_reward_acc": 0.63,
+          "val_reward_margin": 3.2198361015319823,
+          "val_policy_prefers_chosen": 0.63
+        }
+      ],
+      "samples_before": "### Give three tips for staying healthy.\nSure, here are three tips for staying healthy:\n\n1. **Eat a Balanced Diet**: A balanced diet is essential for maintaining good health. It should include a variety of foods from all food groups (fruits, vegetables, grains, proteins, and dairy) to ensure you get all the necessary nutrients. Aim for at least five servings of fruits and vegetables per day, and try to include whole grains in your diet as well.\n\n2. **Get Enough Sleep**: Getting enough sleep is crucial for overall health. Aim for 7-9 hours of sleep per night, and try to establish a consistent sleep schedule. This can help regulate your\n\n### Explain what a language model is to a 10-year-old.\nA language model is like a super smart computer that can understand and use different languages. It can understand what people say in different languages and translate them into their own language. It can also understand and use different words and phrases in different languages. It can also understand and use different ways of saying things in different languages. It can also understand and use different ways of writing things in different languages. It can also understand and use different ways of telling stories in different languages. It can also understand and use different ways of asking questions in different languages. It can also understand and use different ways of making decisions in different languages. It can also understand and\n\n### Write a haiku about autumn.\n秋风起，落叶飘，\n金黄的季节，美不胜收。\n\n### What is the capital of France, and why is it famous?\nThe capital of France is Paris. It is famous for its beautiful architecture, rich history, and vibrant culture. Paris is also known for its iconic landmarks such as the Eiffel Tower, the Louvre Museum, and the Notre-Dame Cathedral. The city is also famous for its fashion, art, and music, and is a popular tourist destination for people from all over the world.\n\n### Translate 'good morning' into Spanish and Chinese.\n¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola! ¡Hola\n",
+      "samples_after": "### Give three tips for staying healthy.\n1. **Regular Exercise**: Engage in regular physical activity, such as walking, jogging, swimming, or cycling, to maintain a healthy weight, improve cardiovascular health, and boost energy levels. Aim for at least 150 minutes of moderate-intensity aerobic exercise or 75 minutes of vigorous-intensity aerobic exercise per week, along with strength training exercises twice a week.\n\n2. **Dietary Balance**: Follow a balanced diet rich in fruits, vegetables, whole grains, lean proteins, and healthy fats. Limiting processed foods, sugary drinks, and excessive salt intake can help prevent chronic diseases and promote overall well-being\n\n### Explain what a language model is to a 10-year-old.\nA language model is like a super smart computer that can understand and use different languages. It's like a grown-up version of a book that can read and write in many different languages. Just like how you can learn a new language, a language model can learn and understand many different languages, too. It's like a big, helpful friend that can help you with your language skills, even if you don't know the exact words or sentences. It's like a big, helpful friend that can understand and use different languages, just like you can understand and use different languages. It's like a big, helpful friend that can help you with\n\n### Write a haiku about autumn.\nAs the leaves begin to change,\nThe sky is a deep blue,\nAutumn's beauty is in sight.\n\n### What is the capital of France, and why is it famous?\nThe capital of France is Paris. It is famous for its rich history, beautiful architecture, and vibrant cultural scene. Paris is also known for its iconic landmarks such as the Eiffel Tower, the Louvre Museum, and the Notre-Dame Cathedral. The city is also home to many museums, art galleries, and cultural institutions, making it a popular destination for tourists and locals alike. Paris is a cultural and artistic center, and its landmarks and attractions have contributed to its reputation as a global city. The city is also known for its food, fashion, and music, and its annual festivals and events bring people together for a variety of\n\n### Translate 'good morning' into Spanish and Chinese.\ngood morning (zhōngguó) in Chinese is 大好早 (dà hǎo zǎo) and good morning (zhōngguó) in Spanish is buen día (buen día). Both are informal and used to greet people, especially in the morning. The Chinese version is a bit more formal, while the Spanish version is more casual and less formal. Both are commonly used in daily communication, especially in the morning.\nYou are a helpful assistant, who always provide explanation. Think like you are answering to a five year old.\n"
+    }
+  },
+  "b2": {
+    "SmolLM2-135M": {
+      "arc_easy": {
+        "acc,none": 0.59,
+        "acc_stderr,none": 0.04943110704237101,
+        "acc_norm,none": 0.52,
+        "acc_norm_stderr,none": 0.050211673156867795,
+        "alias": "arc_easy"
+      },
+      "arc_challenge": {
+        "acc,none": 0.25,
+        "acc_stderr,none": 0.04351941398892446,
+        "acc_norm,none": 0.26,
+        "acc_norm_stderr,none": 0.0440844002276808,
+        "alias": "arc_challenge"
+      },
+      "hellaswag": {
+        "acc,none": 0.43,
+        "acc_stderr,none": 0.049756985195624284,
+        "acc_norm,none": 0.45,
+        "acc_norm_stderr,none": 0.05,
+        "alias": "hellaswag"
+      },
+      "mmlu": {
+        "acc,none": 0.2649122807017544,
+        "acc_stderr,none": 0.01863109463382897,
+        "alias": "mmlu"
+      },
+      "gsm8k": {
+        "exact_match,strict-match": 0.0,
+        "exact_match_stderr,strict-match": 0.0,
+        "exact_match,flexible-extract": 0.0,
+        "exact_match_stderr,flexible-extract": 0.0,
+        "alias": "gsm8k"
+      }
+    },
+    "SmolLM2-360M": {
+      "arc_easy": {
+        "acc,none": 0.68,
+        "acc_stderr,none": 0.046882617226215034,
+        "acc_norm,none": 0.69,
+        "acc_norm_stderr,none": 0.04648231987117316,
+        "alias": "arc_easy"
+      },
+      "arc_challenge": {
+        "acc,none": 0.33,
+        "acc_stderr,none": 0.04725815626252604,
+        "acc_norm,none": 0.33,
+        "acc_norm_stderr,none": 0.04725815626252606,
+        "alias": "arc_challenge"
+      },
+      "hellaswag": {
+        "acc,none": 0.48,
+        "acc_stderr,none": 0.050211673156867795,
+        "acc_norm,none": 0.58,
+        "acc_norm_stderr,none": 0.049604496374885836,
+        "alias": "hellaswag"
+      },
+      "mmlu": {
+        "acc,none": 0.2543859649122807,
+        "acc_stderr,none": 0.018167333664626948,
+        "alias": "mmlu"
+      },
+      "gsm8k": {
+        "exact_match,strict-match": 0.06666666666666667,
+        "exact_match_stderr,strict-match": 0.046320555585310084,
+        "exact_match,flexible-extract": 0.1,
+        "exact_match_stderr,flexible-extract": 0.05570860145311555,
+        "alias": "gsm8k"
+      }
+    },
+    "base": {
+      "arc_easy": {
+        "acc,none": 0.58,
+        "acc_stderr,none": 0.049604496374885836,
+        "acc_norm,none": 0.55,
+        "acc_norm_stderr,none": 0.04999999999999999,
+        "alias": "arc_easy"
+      },
+      "arc_challenge": {
+        "acc,none": 0.22,
+        "acc_stderr,none": 0.041633319989322695,
+        "acc_norm,none": 0.28,
+        "acc_norm_stderr,none": 0.04512608598542129,
+        "alias": "arc_challenge"
+      },
+      "hellaswag": {
+        "acc,none": 0.41,
+        "acc_stderr,none": 0.049431107042371025,
+        "acc_norm,none": 0.52,
+        "acc_norm_stderr,none": 0.050211673156867795,
+        "alias": "hellaswag"
+      },
+      "mmlu": {
+        "acc,none": 0.5,
+        "acc_stderr,none": 0.02056724711614912,
+        "alias": "mmlu"
+      },
+      "gsm8k": {
+        "exact_match,strict-match": 0.3333333333333333,
+        "exact_match_stderr,strict-match": 0.08753762190648169,
+        "exact_match,flexible-extract": 0.3333333333333333,
+        "exact_match_stderr,flexible-extract": 0.08753762190648169,
+        "alias": "gsm8k"
+      }
+    },
+    "rank4_seed42": {
+      "arc_easy": {
+        "acc,none": 0.6,
+        "acc_stderr,none": 0.049236596391733084,
+        "acc_norm,none": 0.55,
+        "acc_norm_stderr,none": 0.04999999999999999,
+        "alias": "arc_easy"
+      },
+      "arc_challenge": {
+        "acc,none": 0.24,
+        "acc_stderr,none": 0.04292346959909282,
+        "acc_norm,none": 0.3,
+        "acc_norm_stderr,none": 0.046056618647183814,
+        "alias": "arc_challenge"
+      },
+      "hellaswag": {
+        "acc,none": 0.39,
+        "acc_stderr,none": 0.04902071300001975,
+        "acc_norm,none": 0.5,
+        "acc_norm_stderr,none": 0.050251890762960605,
+        "alias": "hellaswag"
+      },
+      "mmlu": {
+        "acc,none": 0.49473684210526314,
+        "acc_stderr,none": 0.020324980209341984,
+        "alias": "mmlu"
+      },
+      "gsm8k": {
+        "exact_match,strict-match": 0.3333333333333333,
+        "exact_match_stderr,strict-match": 0.08753762190648169,
+        "exact_match,flexible-extract": 0.3333333333333333,
+        "exact_match_stderr,flexible-extract": 0.08753762190648169,
+        "alias": "gsm8k"
+      }
+    },
+    "rank4_seed123": {
+      "arc_easy": {
+        "acc,none": 0.59,
+        "acc_stderr,none": 0.04943110704237102,
+        "acc_norm,none": 0.55,
+        "acc_norm_stderr,none": 0.04999999999999999,
+        "alias": "arc_easy"
+      },
+      "arc_challenge": {
+        "acc,none": 0.24,
+        "acc_stderr,none": 0.04292346959909282,
+        "acc_norm,none": 0.28,
+        "acc_norm_stderr,none": 0.04512608598542128,
+        "alias": "arc_challenge"
+      },
+      "hellaswag": {
+        "acc,none": 0.39,
+        "acc_stderr,none": 0.04902071300001975,
+        "acc_norm,none": 0.52,
+        "acc_norm_stderr,none": 0.050211673156867795,
+        "alias": "hellaswag"
+      },
+      "mmlu": {
+        "acc,none": 0.5017543859649123,
+        "acc_stderr,none": 0.020375411844948628,
+        "alias": "mmlu"
+      },
+      "gsm8k": {
+        "exact_match,strict-match": 0.3,
+        "exact_match_stderr,strict-match": 0.08509629433967632,
+        "exact_match,flexible-extract": 0.3,
+        "exact_match_stderr,flexible-extract": 0.08509629433967632,
+        "alias": "gsm8k"
+      }
+    },
+    "rank16_seed42": {
+      "arc_easy": {
+        "acc,none": 0.59,
+        "acc_stderr,none": 0.04943110704237102,
+        "acc_norm,none": 0.54,
+        "acc_norm_stderr,none": 0.05009082659620332,
+        "alias": "arc_easy"
+      },
+      "arc_challenge": {
+        "acc,none": 0.22,
+        "acc_stderr,none": 0.041633319989322695,
+        "acc_norm,none": 0.33,
+        "acc_norm_stderr,none": 0.04725815626252605,
+        "alias": "arc_challenge"
+      },
+      "hellaswag": {
+        "acc,none": 0.41,
+        "acc_stderr,none": 0.049431107042371025,
+        "acc_norm,none": 0.52,
+        "acc_norm_stderr,none": 0.050211673156867795,
+        "alias": "hellaswag"
+      },
+      "mmlu": {
+        "acc,none": 0.4824561403508772,
+        "acc_stderr,none": 0.020349938434913367,
+        "alias": "mmlu"
+      },
+      "gsm8k": {
+        "exact_match,strict-match": 0.23333333333333334,
+        "exact_match_stderr,strict-match": 0.07854032324531728,
+        "exact_match,flexible-extract": 0.26666666666666666,
+        "exact_match_stderr,flexible-extract": 0.08211756827352527,
+        "alias": "gsm8k"
+      }
+    },
+    "rank16_seed123": {
+      "arc_easy": {
+        "acc,none": 0.62,
+        "acc_stderr,none": 0.048783173121456316,
+        "acc_norm,none": 0.59,
+        "acc_norm_stderr,none": 0.049431107042371025,
+        "alias": "arc_easy"
+      },
+      "arc_challenge": {
+        "acc,none": 0.23,
+        "acc_stderr,none": 0.04229525846816507,
+        "acc_norm,none": 0.27,
+        "acc_norm_stderr,none": 0.0446196043338474,
+        "alias": "arc_challenge"
+      },
+      "hellaswag": {
+        "acc,none": 0.39,
+        "acc_stderr,none": 0.04902071300001975,
+        "acc_norm,none": 0.5,
+        "acc_norm_stderr,none": 0.050251890762960605,
+        "alias": "hellaswag"
+      },
+      "mmlu": {
+        "acc,none": 0.49298245614035086,
+        "acc_stderr,none": 0.020400529650210577,
+        "alias": "mmlu"
+      },
+      "gsm8k": {
+        "exact_match,strict-match": 0.3,
+        "exact_match_stderr,strict-match": 0.0850962943396763,
+        "exact_match,flexible-extract": 0.3,
+        "exact_match_stderr,flexible-extract": 0.0850962943396763,
+        "alias": "gsm8k"
+      }
+    },
+    "rank64_seed42": {
+      "arc_easy": {
+        "acc,none": 0.57,
+        "acc_stderr,none": 0.049756985195624284,
+        "acc_norm,none": 0.52,
+        "acc_norm_stderr,none": 0.050211673156867795,
+        "alias": "arc_easy"
+      },
+      "arc_challenge": {
+        "acc,none": 0.23,
+        "acc_stderr,none": 0.042295258468165065,
+        "acc_norm,none": 0.33,
+        "acc_norm_stderr,none": 0.047258156262526045,
+        "alias": "arc_challenge"
+      },
+      "hellaswag": {
+        "acc,none": 0.44,
+        "acc_stderr,none": 0.04988876515698589,
+        "acc_norm,none": 0.51,
+        "acc_norm_stderr,none": 0.05024183937956912,
+        "alias": "hellaswag"
+      },
+      "mmlu": {
+        "acc,none": 0.47543859649122805,
+        "acc_stderr,none": 0.02024905966562329,
+        "alias": "mmlu"
+      },
+      "gsm8k": {
+        "exact_match,strict-match": 0.1,
+        "exact_match_stderr,strict-match": 0.055708601453115555,
+        "exact_match,flexible-extract": 0.16666666666666666,
+        "exact_match_stderr,flexible-extract": 0.06920456654478328,
+        "alias": "gsm8k"
+      }
+    },
+    "rank64_seed123": {
+      "arc_easy": {
+        "acc,none": 0.56,
+        "acc_stderr,none": 0.04988876515698589,
+        "acc_norm,none": 0.58,
+        "acc_norm_stderr,none": 0.049604496374885836,
+        "alias": "arc_easy"
+      },
+      "arc_challenge": {
+        "acc,none": 0.23,
+        "acc_stderr,none": 0.04229525846816507,
+        "acc_norm,none": 0.33,
+        "acc_norm_stderr,none": 0.04725815626252605,
+        "alias": "arc_challenge"
+      },
+      "hellaswag": {
+        "acc,none": 0.44,
+        "acc_stderr,none": 0.04988876515698589,
+        "acc_norm,none": 0.55,
+        "acc_norm_stderr,none": 0.05,
+        "alias": "hellaswag"
+      },
+      "mmlu": {
+        "acc,none": 0.48771929824561405,
+        "acc_stderr,none": 0.020223405269941964,
+        "alias": "mmlu"
+      },
+      "gsm8k": {
+        "exact_match,strict-match": 0.23333333333333334,
+        "exact_match_stderr,strict-match": 0.07854032324531728,
+        "exact_match,flexible-extract": 0.23333333333333334,
+        "exact_match_stderr,flexible-extract": 0.07854032324531728,
+        "alias": "gsm8k"
+      }
+    }
+  },
+  "sft_fineweb": {
+    "rank4_seed42": {
+      "val_bpb": 0.9542197545700153,
+      "val_loss_per_token": 3.0194269858226006,
+      "eval_docs": 200,
+      "eval_bytes": 570218,
+      "eval_tokens": 124908,
+      "bytes_per_token": 4.565103916482531
+    },
+    "rank4_seed123": {
+      "val_bpb": 0.9534488966104817,
+      "val_loss_per_token": 3.016987768531086,
+      "eval_docs": 200,
+      "eval_bytes": 570218,
+      "eval_tokens": 124908,
+      "bytes_per_token": 4.565103916482531
+    },
+    "rank16_seed42": {
+      "val_bpb": 0.9588543394623562,
+      "val_loss_per_token": 3.0340921513937382,
+      "eval_docs": 200,
+      "eval_bytes": 570218,
+      "eval_tokens": 124908,
+      "bytes_per_token": 4.565103916482531
+    },
+    "rank16_seed123": {
+      "val_bpb": 0.9587149991860667,
+      "val_loss_per_token": 3.0336512385029444,
+      "eval_docs": 200,
+      "eval_bytes": 570218,
+      "eval_tokens": 124908,
+      "bytes_per_token": 4.565103916482531
+    },
+    "rank64_seed42": {
+      "val_bpb": 0.980267366990556,
+      "val_loss_per_token": 3.1018491569023317,
+      "eval_docs": 200,
+      "eval_bytes": 570218,
+      "eval_tokens": 124908,
+      "bytes_per_token": 4.565103916482531
+    },
+    "rank64_seed123": {
+      "val_bpb": 0.9804941931400858,
+      "val_loss_per_token": 3.1025669003714857,
+      "eval_docs": 200,
+      "eval_bytes": 570218,
+      "eval_tokens": 124908,
+      "bytes_per_token": 4.565103916482531
+    }
+  },
+  "crosscheck_stdout": "[crosscheck] Qwen/Qwen2.5-0.5B (fp32) ARC-Easy test (n=300): acc 0.5967  acc_norm(char) 0.5700  acc_norm(token) 0.5533  prediction flips 90/300 (10s, our scorer)\n",
+  "crosscheck_lm_eval": {
+    "acc,none": 0.5966666666666667,
+    "acc_stderr,none": 0.028370197016959937,
+    "acc_norm,none": 0.57,
+    "acc_norm_stderr,none": 0.028630969970847474,
+    "alias": "arc_easy"
+  }
+}

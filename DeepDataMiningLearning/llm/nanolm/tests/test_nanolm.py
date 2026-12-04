@@ -33,6 +33,8 @@ GOLF_FEATURES = {
     "parallel": dict(parallel_from=1),
     "attn_gate": dict(attn_gate=True),
     "recurrence": dict(recur_layers=[1, 2], recur_times=2),
+    "norm_bias": dict(norm_bias=True),
+    "moe_mini": dict(moe_num_experts=4, moe_top_k=1),
     "learned_pos_layernorm": dict(pos="learned", norm="layernorm", mlp="gelu", bias=True),
     "swiglu": dict(mlp="swiglu"),
 }
@@ -260,3 +262,82 @@ def test_mc_accuracy_compares_character_and_token_normalization():
     assert result["acc_norm"] == 1
     assert result["normalization"] == "tokens"
     assert result["prediction_flips"] == 1
+
+
+def test_norm_bias_causality():
+    """Verify that norm_bias parameter doesn't leak future information."""
+    torch.manual_seed(0)
+    model = build_model(small_cfg(norm_bias=True)).eval()
+    # Perturb to make test meaningful
+    with torch.no_grad():
+        for p in model.parameters():
+            p.add_(0.05 * torch.randn_like(p))
+    x = torch.randint(0, 97, (2, 24))
+    x2 = x.clone()
+    x2[:, 15:] = torch.randint(0, 97, (2, 9))
+    with torch.no_grad():
+        a, b = model(x), model(x2)
+    assert torch.allclose(a[:, :15], b[:, :15], atol=1e-5), "norm_bias: future tokens leak into the past"
+    assert not torch.allclose(a[:, 15:], b[:, 15:]), "norm_bias: model ignores its input"
+
+
+def test_norm_bias_has_gradients():
+    """Verify that bias parameters in RMSNorm receive gradients."""
+    torch.manual_seed(0)
+    model = build_model(small_cfg(norm_bias=True))
+    x = torch.randint(0, 97, (2, 16))
+    logits = model(x)
+    loss = logits.sum()
+    loss.backward()
+    
+    # Check that norm bias parameters have gradients
+    for name, param in model.named_parameters():
+        if 'bias' in name and 'norm' in name.lower():
+            assert param.grad is not None, f"{name} should have gradients"
+            assert param.grad.abs().max() > 0, f"{name} should have non-zero gradients"
+
+
+def test_moe_causality():
+    """Verify that MoE layers don't leak future information."""
+    torch.manual_seed(0)
+    model = build_model(small_cfg(moe_num_experts=4, moe_top_k=1)).eval()
+    # Perturb to make test meaningful
+    with torch.no_grad():
+        for p in model.parameters():
+            p.add_(0.05 * torch.randn_like(p))
+    x = torch.randint(0, 97, (2, 24))
+    x2 = x.clone()
+    x2[:, 15:] = torch.randint(0, 97, (2, 9))
+    with torch.no_grad():
+        a, b = model(x), model(x2)
+    assert torch.allclose(a[:, :15], b[:, :15], atol=1e-5), "MoE: future tokens leak into the past"
+    assert not torch.allclose(a[:, 15:], b[:, 15:]), "MoE: model ignores its input"
+
+
+def test_moe_no_nans():
+    """Verify that MoE forward pass doesn't produce NaNs."""
+    torch.manual_seed(0)
+    model = build_model(small_cfg(moe_num_experts=4, moe_top_k=1))
+    x = torch.randint(0, 97, (2, 16))
+    logits = model(x)
+    assert not torch.isnan(logits).any(), "MoE produced NaN values"
+    assert not torch.isinf(logits).any(), "MoE produced Inf values"
+
+
+def test_moe_has_gradients():
+    """Verify that MoE layer parameters receive gradients."""
+    torch.manual_seed(0)
+    model = build_model(small_cfg(moe_num_experts=4, moe_top_k=1))
+    x = torch.randint(0, 97, (2, 16))
+    logits = model(x)
+    loss = logits.sum()
+    loss.backward()
+    
+    # Check that MoE router and expert parameters have gradients
+    moe_param_found = False
+    for name, param in model.named_parameters():
+        if 'mlp' in name and 'router' in name:
+            assert param.grad is not None, f"{name} should have gradients"
+            assert param.grad.abs().max() > 0, f"{name} should have non-zero gradients"
+            moe_param_found = True
+    assert moe_param_found, "No MoE router parameters found"

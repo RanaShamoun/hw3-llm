@@ -55,21 +55,24 @@ class Linear(nn.Linear):
 
 
 class RMSNorm(nn.Module):
-    def __init__(self, dim: int, eps: float = 1e-6, affine: bool = True):
+    def __init__(self, dim: int, eps: float = 1e-6, affine: bool = True, bias: bool = False):
         super().__init__()
         self.eps = eps
         self.weight = nn.Parameter(torch.ones(dim)) if affine else None
+        self.bias = nn.Parameter(torch.zeros(dim)) if bias else None
 
     def forward(self, x):
         x = x * torch.rsqrt(x.float().pow(2).mean(-1, keepdim=True) + self.eps).to(x.dtype)
-        return x * self.weight.to(x.dtype) if self.weight is not None else x
+        x = x * self.weight.to(x.dtype) if self.weight is not None else x
+        x = x + self.bias.to(x.dtype) if self.bias is not None else x
+        return x
 
 
-def make_norm(kind: str, dim: int, bias: bool):
+def make_norm(kind: str, dim: int, bias: bool, norm_bias: bool = False):
     if kind == "layernorm":
         return nn.LayerNorm(dim, bias=bias)
     if kind == "rmsnorm":
-        return RMSNorm(dim)
+        return RMSNorm(dim, bias=norm_bias)
     raise ValueError(f"unknown norm {kind!r}")
 
 
@@ -170,6 +173,54 @@ class Attention(nn.Module):
         return self.proj(y), v_raw
 
 
+# ======================================================================================= MoE
+class MoELayer(nn.Module):
+    """Sparse Mixture of Experts: each token routed to top-1 expert."""
+    def __init__(self, cfg):
+        super().__init__()
+        D = cfg.dim
+        num_experts = cfg.moe_num_experts
+        self.num_experts = num_experts
+        self.top_k = cfg.moe_top_k
+        
+        # Router: map input to expert logits
+        self.router = Linear(D, num_experts, bias=False)
+        
+        # Experts: each is a small MLP
+        hidden = int(cfg.mlp_mult * D)
+        self.experts = nn.ModuleList([
+            nn.Sequential(
+                Linear(D, hidden, bias=cfg.bias),
+                nn.GELU(),
+                Linear(hidden, D, bias=cfg.bias)
+            )
+            for _ in range(num_experts)
+        ])
+        
+    def forward(self, x):
+        B, T, D = x.shape
+        x_flat = x.view(-1, D)  # (B*T, D)
+        
+        # Compute router logits and select top experts
+        router_logits = self.router(x_flat)  # (B*T, num_experts)
+        router_probs = F.softmax(router_logits, dim=-1)
+        
+        # Top-1 routing: each token goes to best expert
+        expert_indices = torch.argmax(router_logits, dim=-1)  # (B*T,)
+        expert_probs = torch.gather(router_probs, 1, expert_indices.unsqueeze(1)).squeeze(1)  # (B*T,)
+        
+        # Route tokens through experts
+        output = torch.zeros_like(x_flat)
+        for i in range(self.num_experts):
+            mask = expert_indices == i
+            if mask.any():
+                expert_input = x_flat[mask]
+                expert_output = self.experts[i](expert_input)
+                output[mask] = expert_output * expert_probs[mask].unsqueeze(1)
+        
+        return output.view(B, T, D)
+
+
 # ======================================================================================= MLP
 class MLP(nn.Module):
     def __init__(self, cfg):
@@ -206,10 +257,10 @@ class Block(nn.Module):
     def __init__(self, cfg, layer: int):
         super().__init__()
         D = cfg.dim
-        self.attn_norm = make_norm(cfg.norm, D, cfg.bias)
-        self.mlp_norm = make_norm(cfg.norm, D, cfg.bias)
+        self.attn_norm = make_norm(cfg.norm, D, cfg.bias, cfg.norm_bias)
+        self.mlp_norm = make_norm(cfg.norm, D, cfg.bias, cfg.norm_bias)
         self.attn = Attention(cfg, layer)
-        self.mlp = MLP(cfg)
+        self.mlp = MoELayer(cfg) if cfg.moe_num_experts > 0 else MLP(cfg)
         self.drop = nn.Dropout(cfg.dropout)
         self.attn_scale = nn.Parameter(torch.ones(D)) if cfg.layer_scales else None
         self.mlp_scale = nn.Parameter(torch.ones(D)) if cfg.layer_scales else None
@@ -281,7 +332,7 @@ class GPT(nn.Module):
         self.smear = SmearGate(D) if cfg.smear_gate else None
         self.drop = nn.Dropout(cfg.dropout)
         self.blocks = nn.ModuleList([Block(cfg, i) for i in range(L)])
-        self.final_norm = make_norm(cfg.norm, D, cfg.bias)
+        self.final_norm = make_norm(cfg.norm, D, cfg.bias, cfg.norm_bias)
         self.lm_head = None if cfg.tie_embeddings else Linear(D, V, bias=False)
 
         # U-Net: layer i < L//2 is an "encoder" layer; decoder layer L//2 + j receives the output
