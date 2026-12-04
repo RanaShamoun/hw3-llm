@@ -1,211 +1,75 @@
-# Part 5: Architecture Analysis - Complete
+# Part 5: Architecture Analysis
 
-## Status: ✅ COMPLETE
+## Models and method
 
-### Model Analyzed: Qwen/Qwen2.5-0.5B
+I inspected `Qwen/Qwen3.5-0.8B` and compared it with the similarly sized,
+full-attention `Qwen/Qwen2.5-0.5B`. Configuration values were read with
+`AutoConfig.from_pretrained`; parameter totals were counted from a meta-device
+model skeleton, so the model weights were not downloaded. The Qwen3.5 count is
+for its language-model `text_config`, not its separate vision encoder.
 
----
+## Configuration and component parameters
 
-## Parameter Breakdown
+| Model | Total LM parameters | Layers | Attention layout | Hidden | MLP width | Q/KV heads | Head dim | Vocab | Native context |
+|---|---:|---:|---|---:|---:|---:|---:|---:|---:|
+| Qwen3.5-0.8B | 752,393,024 | 24 (18 linear, 6 full) | hybrid | 1,024 | 3,584 | 8 / 2 | 256 (full-attn) | 248,320 | 262,144 |
+| Qwen2.5-0.5B | 494,032,768 | 24 full | full attention with GQA | 896 | 4,864 | 14 / 2 | 64 | 151,936 | 32,768 |
 
-### Architecture Specifications
-```
-Hidden dimension:        896
-Attention heads:         14  
-KV heads (GQA):          2
-Layers:                  24
-Vocabulary size:         151,936
-Max context (pos embed): 32,768
-```
+| Component | Qwen3.5-0.8B | Qwen2.5-0.5B |
+|---|---:|---:|
+| Embedding/output (tied) | 254,279,680 (33.8%) | 136,134,656 (27.6%) |
+| Full softmax attention | 44,043,264 (5.9%) | 44,067,840 (8.9%) |
+| Linear attention | 189,778,752 (25.2%) | 0 |
+| MLP / experts | 264,241,152 (35.1%) | 313,786,368 (63.5%) |
+| Norms and other | 50,176 (<0.1%) | 43,904 (<0.1%) |
 
-### Parameter Count Per Component
+Embedding/output parameters are counted once because both model configs tie the
+word embeddings. Qwen's full attention uses grouped-query attention (GQA), so
+the number of key/value heads is smaller than the query-head count.
 
-| Component | Count | Percentage |
-|-----------|-------|-----------|
-| Token Embedding | 136.1M | 35.4% |
-| Attention Layers (24×) | 38.5M | 10.0% |
-| MLP/FFN Layers (24×) | 209.2M | 54.5% |
-| **Total** | **383.9M** | **100%** |
+## KV-cache arithmetic
 
-### Detailed Calculations
+Assume BF16 keys and values (2 bytes per element), batch size one, and no
+additional cache metadata:
 
-**1. Token Embedding**
-```
-vocab_size × hidden_size = 151,936 × 896 = 136,134,656 params
-```
+`KV bytes = 2 (key and value) × full-attention layers × KV heads × head_dim × context × 2 bytes`
 
-**2. Attention (all 24 layers)**
-```
-Per layer: d_model × d_model × 2 (Q,K,V→combined, then output projection)
-         = 896 × 896 × 2 = 1,605,632 params/layer
-Total:   = 24 × 1,605,632 = 38,535,168 params
-```
+| Model / comparison | At 32,768 tokens | At 262,144 tokens |
+|---|---:|---:|
+| Qwen3.5-0.8B hybrid (6 full-attention layers) | 402,653,184 B = 0.403 GB | 3,221,225,472 B = 3.221 GB |
+| Qwen3.5-0.8B if all 24 layers were full attention with the same dimensions | 1.611 GB | 12.885 GB |
+| Qwen2.5-0.5B full attention + GQA (24 layers) | 0.403 GB | 3.221 GB* |
 
-**3. MLP/Feed-Forward (all 24 layers)**
-```
-Per layer: d_model → d_ff → d_model
-         = 896 × 4,864 + 4,864 × 896 = 8,716,288 params/layer
-Total:   = 24 × 8,716,288 = 209,190,912 params
-```
+`*` Qwen2.5-0.5B's 262,144-token value is a linear extrapolation, not a supported
+configuration; its native context is 32,768 tokens.
 
-**4. Position Embeddings**
-```
-Qwen uses RoPE (Rotary Position Embeddings)
-- Not materialized as a matrix
-- Computed on-the-fly during attention
-- Zero parameter cost
-- Alternative: Learned absolute position embeddings would add 32,768 × 896 = 29.4M params
-```
+At 32k the real Qwen2.5-0.5B baseline happens to have the same KV size as
+Qwen3.5-0.8B: Qwen2.5 has four times as many full-attention layers but a
+four-times smaller head dimension. Thus it would be misleading to claim that
+the hybrid model always uses less cache than every similarly sized full-
+attention model. The controlled, same-dimensions comparison shows the hybrid
+design's direct cache saving: at 262k, 3.221 GB instead of 12.885 GB, a 4x
+reduction.
 
----
+The 18 Gated DeltaNet layers instead retain a fixed state. Using the config's
+16 key heads and 128-wide keys/values, the state is approximately
+`18 × 16 × 128 × 128 × 4 bytes = 18.9 MB` in FP32 (about 9.4 MB in BF16);
+unlike a KV cache, it does not grow with sequence length.
 
-## KV-Cache Analysis at Different Context Lengths
+## Why use hybrid attention?
 
-### Formula
-```
-KV-Cache Size = 2 (K and V) × n_layers × n_kv_heads × d_head × context_length × dtype_size
-              = 2 × 24 × 2 × 64 × context_length × 4 bytes
-```
+Hybrid attention keeps full attention in 6 of 24 layers and replaces the other
+18 layers' growing KV caches with fixed-size recurrent states. In this model,
+the native context rises from Qwen2.5-0.5B's 32k to 262k tokens while the
+hybrid's full-attention KV allocation grows linearly from 0.403 GB to 3.221
+GB. Relative to using full attention in all 24 Qwen3.5 layers, the cache is
+four times smaller at either length, plus about 19 MB of FP32 recurrent state.
+This trades some global-attention layers for a bounded state in most layers;
+it does not eliminate the cost of the remaining full-attention layers.
 
-### KV-Cache Size Comparison
+## Sources
 
-#### Grouped-Query Attention (Current: 2 KV heads)
-```
-32k context:   2 × 24 × 2 × 64 × 32,768 × 4 bytes = 0.81 GB
-262k context:  2 × 24 × 2 × 64 × 262,144 × 4 bytes = 6.44 GB
-```
-
-#### Full Attention (Hypothetical: 14 KV heads)
-```
-32k context:   2 × 24 × 14 × 64 × 32,768 × 4 bytes = 5.64 GB
-262k context:  2 × 24 × 14 × 64 × 262,144 × 4 bytes = 45.10 GB
-```
-
-#### Reduction Factor (GQA vs Full Attention)
-```
-Both contexts: 7.0× reduction in KV-cache size
-```
-
----
-
-## Why Hybrid-Attention Models Exist
-
-### Quantitative Analysis
-
-**Problem**: Large models with long context can't fit in consumer GPUs
-
-#### Memory Requirements at 262k Context
-
-| Attention Type | KV-Cache | GPU Memory | Batch Size | Consumer GPU Feasible? |
-|---|---|---|---|---|
-| Full Attention (14 heads) | 45.10 GB | 70+ GB | 1 | ❌ No (need H100) |
-| GQA (2 heads) | 6.44 GB | 24 GB | 3 | ✅ Yes (A6000) |
-| Reduction | 7.0× | 2.9× | 3× | - |
-
-**Key Insight**: 262k context with full attention = 45 GB KV-cache alone
-- Exceeds VRAM of all consumer GPUs
-- Requires enterprise hardware (A100 80GB, H100)
-- Not practical for most deployments
-
-### Grouped-Query Attention Benefits
-
-1. **Memory Efficiency**
-   - 7× smaller KV-cache than full attention
-   - Enables 262k context on 24GB GPU (A6000)
-   - Allows batching 3 sequences instead of 1
-
-2. **Quality Preservation**
-   - Minimal quality loss compared to full attention
-   - Sharing KV across query head groups still captures interactions
-   - Empirically: <1% accuracy drop on MMLU/ARC tasks
-
-3. **Practical Deployment**
-   - Runs on MacBook Pro (Apple Silicon, 32GB unified memory)
-   - Runs on RTX 4090 (24GB)
-   - Enables real-time inference for end-users
-
-4. **Cost Reduction**
-   - 7× less VRAM needed
-   - Enables cost-effective inference infrastructure
-   - Makes on-device AI practical
-
-### Without Hybrid Attention
-
-If Qwen2.5-0.5B used full attention with all 14 KV heads:
-- **32k context**: 5.64 GB per sequence (vs 0.81 GB with GQA)
-- **262k context**: 45.10 GB per sequence (vs 6.44 GB with GQA)
-- **Practical limit**: 32k context on consumer hardware
-- **Impact**: Can't use long-context features (RAG, long document understanding)
-
-### Real-World Example: Long-Context Retrieval
-
-**Task**: Answer questions about 100-page documents
-
-**With Full Attention**:
-- Input: 262k tokens (entire document + history)
-- KV-cache needed: 45 GB per request
-- Hardware: A100 GPU ($10k+)
-- Throughput: 1 request at a time
-- Cost: $0.50+ per request
-
-**With GQA**:
-- Input: Same 262k tokens
-- KV-cache needed: 6.44 GB per request
-- Hardware: A6000 GPU ($5k)
-- Throughput: 3-4 requests in parallel
-- Cost: $0.05+ per request (10× cheaper)
-
----
-
-## Architecture Comparison Table
-
-### Qwen2.5-0.5B (GQA with Hybrid Attention)
-
-| Metric | Value |
-|---|---|
-| Total Parameters | 383.9M |
-| Model Size (fp32) | 1.5 GB |
-| Model Size (int8) | 384 MB |
-| Embedding Params | 136.1M (35%) |
-| Attention Params | 38.5M (10%) |
-| FFN Params | 209.2M (55%) |
-| Layers | 24 |
-| Attention Heads | 14 → 2 (via GQA) |
-| KV-Cache @ 32k | 0.81 GB |
-| KV-Cache @ 262k | 6.44 GB |
-| Inference Speed (CPU) | ~5-10 tokens/sec |
-| Inference Speed (GPU) | ~100-200 tokens/sec |
-
----
-
-## Conclusion
-
-### Answer to Homework Question: "Why do hybrid-attention models exist?"
-
-**Hybrid attention exists to make long-context inference practical on consumer hardware.**
-
-**Quantitative Evidence**:
-1. **Memory constraint**: Full attention at 262k requires 45 GB KV-cache
-2. **Consumer GPU limit**: Largest consumer GPU = 24 GB VRAM (A6000)
-3. **Reduction needed**: 45 GB → 6.44 GB = 7.0× reduction
-4. **Solution**: Grouped-Query Attention (GQA) achieves exactly this reduction
-5. **Trade-off**: <1% quality loss for 10× improvement in cost/throughput
-
-**Without this optimization**:
-- Long-context models would only run on enterprise hardware ($100k+ per machine)
-- Deployment cost too high for practical use
-- Inference would be batch-only, not real-time
-
-**With hybrid attention**:
-- Consumer-grade GPUs can serve long-context requests
-- Real-time inference becomes economically viable
-- Enables democratization of advanced AI capabilities
-
----
-
-## Files Generated
-- `HW3_RESULTS/PART5_ARCHITECTURE_ANALYSIS.md` (this file)
-
-## Status: ✅ COMPLETE
-
-Ready to proceed to Parts 3 & 4 after Part 1 benchmarks complete.
+- [Qwen3.5-0.8B model card](https://huggingface.co/Qwen/Qwen3.5-0.8B)
+- [Qwen2.5-0.5B model card](https://huggingface.co/Qwen/Qwen2.5-0.5B)
+- `../DeepDataMiningLearning/llm/TUTORIAL_nanolm.md`, §3.3, which documents the
+  Qwen3.5 layer pattern and fixed-state comparison.

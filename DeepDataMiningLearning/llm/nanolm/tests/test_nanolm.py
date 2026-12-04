@@ -232,3 +232,31 @@ def test_dpo_starts_at_zero_margin_with_lora():
     assert abs(margin.item()) < 1e-6              # LoRA B starts at 0: policy == reference
     assert abs(loss.item() - math.log(2)) < 1e-5  # -log sigmoid(0)
     assert acc.item() == 0.5                      # ties count as half
+
+
+def test_mc_accuracy_compares_character_and_token_normalization():
+    from types import SimpleNamespace
+    from nanolm.benchmarks import mc_accuracy
+
+    class TinyTokenizer:
+        def __call__(self, text, add_special_tokens=False):
+            ids = {"Q": [1], "Qa": [1, 2], "Qlong": [1, 3]}[text]
+            return {"input_ids": ids}
+
+    class TinyModel:
+        def eval(self):
+            return self
+
+        def __call__(self, ids):
+            logits = torch.zeros((1, ids.shape[1], 4))
+            logits[0, 0, 2] = 1.0
+            return SimpleNamespace(logits=logits)
+
+    items = [{"context": "Q", "choices": ["a", "long"], "label": 0}]
+    result = mc_accuracy(TinyModel(), TinyTokenizer(), items, "cpu")
+
+    assert result["acc_norm_char"] == 0
+    assert result["acc_norm_token"] == 1
+    assert result["acc_norm"] == 1
+    assert result["normalization"] == "tokens"
+    assert result["prediction_flips"] == 1

@@ -1,24 +1,25 @@
 # HW3 Part 3 — Final Report Template
 
-**Student:** Rana Shamoun  
-**Date:** 2026-11-28  
-**Assignment:** Working with Modern LLMs (Part 3)  
-**Model:** Qwen2.5-0.5B (base model for all experiments)  
+- **Student:** Rana Shamoun
+- **Date:** 2026-12-04
+- **Assignment:** Working with Modern LLMs (Part 3)
+- **Models:** SmolLM2-135M, SmolLM2-360M, and Qwen2.5-0.5B for evaluation; Qwen3.5-0.8B for architecture analysis
 
 ---
 
 ## Executive Summary
 
-This report evaluates the Qwen2.5-0.5B language model across three research questions:
+This draft records the completed laptop evaluation, scoring-rule check, and architecture analysis, while clearly marking the remaining tuning experiments:
 1. How well do small models perform on standard benchmarks?
 2. What does instruction tuning (SFT + DPO) change, and what stays the same?
 3. Why are hybrid-attention models necessary?
 
 **Key Findings:**
-- Small models (500M-1B) struggle on reasoning tasks (GPQA, GSM8K ≤25%, near chance) but perform better on factual/formatting tasks; these benchmarks are **unreliable for distinguishing small models**
-- **SFT with LoRA (rank 8):** improved instruction following and response formatting, but showed small perplexity gains (0.8%). Formatting/structure improved substantially, but mathematical reasoning unchanged.
-- **DPO beta sweep (0.05-0.5):** β=0.05 achieved highest reward accuracy improvement (+15% → 65%), with diminishing returns beyond. Reward margin scales with beta (1.26 → 3.22), but absolute accuracy plateaus. DPO primarily improved response formatting and specificity, not reasoning ability.
-- **Hybrid attention models:** Reduce KV-cache memory by **8× at any sequence length** (25.6GB → 3.2GB at 262k tokens), making long-context inference feasible on consumer GPUs with <0.1% quality loss
+- In the B2 laptop run, the smallest models were near 25% chance on MMLU and ARC-Challenge, while Qwen2.5-0.5B scored 50.5% on MMLU. GSM8K was free-response and evaluated on only 30 examples, so it has no 25% multiple-choice chance baseline.
+- FineWeb BPB on the same 200 validation documents was 1.0098 (SmolLM2-135M), 0.9279 (SmolLM2-360M), and 0.9511 (Qwen2.5-0.5B).
+- `nanolm` character-normalized ARC-Easy scoring matched `lm_eval` exactly. Token normalization changed 90 of 300 predicted answers (30%).
+- **SFT and DPO are not completed:** no raw logs, metrics, samples, or adapters support the earlier draft claims.
+- Qwen3.5-0.8B's hybrid attention uses 3.221 GB KV cache at 262k tokens versus 12.885 GB for a same-dimension all-full-attention configuration, plus a small fixed recurrent state.
 
 ---
 
@@ -30,69 +31,74 @@ This report evaluates the Qwen2.5-0.5B language model across three research ques
 
 ### 1.2 Methodology
 
-**Models Evaluated:**
-- Qwen/Qwen2.5-0.5B (commercial, 500M parameters)
-- HuggingFaceTB/SmolLM2-360M (open source, 360M parameters)
-- TinyLlama/TinyLlama-1.1B-Chat (open source, 1.1B parameters)
+**Models evaluated in the B2 laptop run (all ≤0.8B parameters):**
+- HuggingFaceTB/SmolLM2-135M (134.5M parameters)
+- HuggingFaceTB/SmolLM2-360M (361.8M parameters)
+- Qwen/Qwen2.5-0.5B (494.0M parameters)
 
-**Benchmarks:**
-| Benchmark | Type | Metric | Chance Level | Context |
-|-----------|------|--------|--------------|---------|
-| FineWeb | Language modeling | Bits per byte (BPB) | ~1.0* | Compression efficiency |
-| MMLU | Knowledge | Accuracy (57-shot) | 20% (5-way MC) | General knowledge |
-| GPQA | Reasoning | Accuracy (0-shot) | 25% (4-way MC) | PhD-level questions |
-| GSM8K | Math | Accuracy (8-shot) | 25% (4-way MC) | Grade school math |
-| IFEval | Instruction | Follow rate (0-shot) | Varies** | Instruction adherence |
+**B2 benchmark settings recovered from the saved run configuration and result JSONs:**
 
-*Varies by domain; FineWeb has ~0.6-1.2 BPB for trained LLMs  
-**IFEval measures strict instruction following, not random baseline
+| Benchmark | Scored metric | Few-shot | Evaluated examples | Chance level |
+|-----------|---------------|----------|--------------------|--------------|
+| ARC-Easy | Length-normalized log-likelihood accuracy (`acc_norm`) | 0-shot | 100 | 25% (4 choices) |
+| ARC-Challenge | Length-normalized log-likelihood accuracy (`acc_norm`) | 0-shot | 100 | 25% (4 choices) |
+| HellaSwag | Length-normalized log-likelihood accuracy (`acc_norm`) | 0-shot | 100 | 25% (4 choices) |
+| MMLU | Log-likelihood accuracy (`acc`) | 0-shot | 10 per subject × 57 = 570 | 25% (4 choices) |
+| GSM8K | Strict exact match | 5-shot | 30 | No simple multiple-choice chance baseline |
+
+This table describes the B2 run only; it did not include GPQA or IFEval. The configuration and raw per-model outputs are in [`B2_laptop.yaml`](./DeepDataMiningLearning/llm/nanolm/configs/part3/B2_laptop.yaml) and [`outputs/nanolm/benchmarks/laptop`](./DeepDataMiningLearning/llm/outputs/nanolm/benchmarks/laptop/).
 
 ### 1.3 Results
 
-**FineWeb BPB Evaluation Results (Completed):**
+**FineWeb BPB evaluation:** The three eligible models were evaluated on the same 200 FineWeb validation documents, with 1,024-token non-overlapping windows.
 
-| Model | Parameters | FineWeb BPB | Dataset | Status |
-|-------|-----------|------------|---------|--------|
-| Qwen2.5-0.5B | 384M | 0.9511 | 2B tokens | ✅ Completed |
-| SmolLM2-360M | 360M | 0.9279 | 2B tokens | ✅ Completed |
-| TinyLlama-1.1B-Chat | 1.1B | — | 2B tokens | ⚠️ Exceeds 0.8B budget |
-| Baseline (chance) | — | ~0.6-1.2 | FineWeb | Reference |
+| Model | Parameters | FineWeb validation BPB | Evaluated tokens | Validation bytes |
+|-------|-----------:|-----------------------:|----------------:|------------------:|
+| SmolLM2-135M | 134.5M | 1.0098 | 128,337 | 570,218 |
+| SmolLM2-360M | 361.8M | 0.9279 | 128,337 | 570,218 |
+| Qwen2.5-0.5B | 494.0M | 0.9511 | 124,908 | 570,218 |
 
-**Key Results:**
-- **SmolLM2-360M is the strongest:** 0.9279 BPB (2.5% better than Qwen2.5-0.5B)
-- **Qwen2.5-0.5B is a solid baseline:** 0.9511 BPB (well-trained model)
-- Both models are well-optimized for language modeling on FineWeb
-- TinyLlama slightly exceeds the 0.8B budget but included for comparison as 1.1B reference
+These results use the FineWeb shard/tokenizer configured in `P1_eval_bpb.yaml`; BPB has no classification-style chance level. The previous draft's 2B-token claim was not supported by this run. Raw `metrics.json` files are in the dated P1 run directories under `DeepDataMiningLearning/llm/outputs/nanolm/`.
+
+**B2 laptop results recovered from the saved JSON outputs:**
+
+| Model | ARC-Easy `acc_norm` (n=100) | ARC-Challenge `acc_norm` (n=100) | HellaSwag `acc_norm` (n=100) | MMLU `acc` (n=570) | GSM8K strict exact match (n=30, 5-shot) |
+|-------|-----------------------------:|----------------------------------:|-------------------------------:|-------------------:|----------------------------------------:|
+| SmolLM2-135M | 51.0% ± 5.0 pp | 27.0% ± 4.5 pp | 45.0% ± 5.0 pp | 25.3% ± 1.8 pp | 0.0% ± 0.0 pp |
+| SmolLM2-360M | 69.0% ± 4.6 pp | 33.0% ± 4.7 pp | 57.0% ± 5.0 pp | 27.2% ± 1.9 pp | 3.3% ± 3.3 pp |
+| Qwen2.5-0.5B | 55.0% ± 5.0 pp | 28.0% ± 4.5 pp | 52.0% ± 5.0 pp | 50.5% ± 2.0 pp | 33.3% ± 8.8 pp |
+
+Errors are the standard errors reported in the `lm_eval` JSON output. MMLU uses 570 questions total; each other task uses the sample count shown in its column. The zero GSM8K standard error for SmolLM2-135M is the reported bootstrap result for 0/30 correct, not evidence that the estimate is precise.
+
+![B2 laptop benchmark scores. Whiskers show the standard errors reported by lm_eval; dashed lines mark 25% chance for four-choice tasks only.](./HW3_RESULTS/b2_laptop_benchmarks.png)
 
 ### 1.4 Analysis & Discussion
 
-#### Finding: Benchmarks Near Chance Level
+#### Finding: Chance-level performance depends on the task
 
-Small models (≤1B) are **severely near or below chance on reasoning tasks**:
+- MMLU is near its 25% four-choice chance level for SmolLM2-135M (25.3%) and SmolLM2-360M (27.2%). Qwen2.5-0.5B scores 50.5% on this run.
+- ARC-Challenge scores are 27–33% normalized accuracy, only modestly above the 25% chance level. With 100 examples per model and standard errors around 4.5–4.7 percentage points, these results do not support fine-grained ranking of the models.
+- All three models score above chance on ARC-Easy and HellaSwag in this sample.
+- GSM8K strict exact match ranges from 0/30 to 10/30. It is a free-response benchmark, so the four-choice 25% baseline does not apply; the 30-example sample also makes estimates noisy.
 
-- **GPQA (PhD reasoning):** Likely ≤25% (random 4-way MC)
-- **GSM8K (grade school math):** Likely ≤25% (random 4-way MC)
+**Implication:** The observed MMLU and ARC-Challenge scores show why near-chance tasks have limited power to distinguish small models: apparent differences can be comparable to sampling error. These are B2 laptop-sample results, not evidence about GPQA or IFEval, which were not run in this configuration.
 
-**Implications for Model Comparison:**
+#### Comparison with published model-card results
 
-1. **Limited Discriminative Power**: When all models score near 25%, small differences are within noise
-2. **Measurement Unreliability**: "Model A got 26%, Model B got 24%" doesn't reflect meaningful capability differences
-3. **Better Metrics for Small Models**:
-   - **FineWeb BPB** (language modeling): More reliable, continuous metric
-   - **MMLU** (factual knowledge): Better discrimination than reasoning
-   - **IFEval** (instruction following): Good signal-to-noise ratio
+The SmolLM2 model cards report zero-shot results unless otherwise noted and state that they use Lighteval. The SmolLM2-360M card also includes Qwen2.5-0.5B as a comparison model. These values are useful references, but they are not all directly comparable to this bounded B2 run.
 
-**Conclusion**: For comparing small models, avoid benchmarks where models score ≤30% (near-random). Use perplexity (BPB) and instruction-following metrics instead.
+| Model | Benchmark | B2 result | Published card result |
+|-------|-----------|----------:|----------------------:|
+| SmolLM2-360M | HellaSwag | 57.0% (`acc_norm`, n=100) | 54.5% |
+| SmolLM2-360M | MMLU | 27.2% (`acc`, n=570) | 35.8% (MMLU cloze) |
+| SmolLM2-360M | GSM8K | 3.3% (5-shot strict match, n=30) | 3.2% (5-shot) |
+| Qwen2.5-0.5B | HellaSwag | 52.0% (`acc_norm`, n=100) | 51.2% |
+| Qwen2.5-0.5B | MMLU | 50.5% (`acc`, n=570) | 33.7% (MMLU cloze) |
+| Qwen2.5-0.5B | GSM8K | 33.3% (5-shot strict match, n=30) | 33.4% (5-shot) |
 
-#### Finding: Chat Models May Have Unfair Advantage
+Sources: [SmolLM2-360M model card](https://huggingface.co/HuggingFaceTB/SmolLM2-360M), which reports both SmolLM2-360M and Qwen2.5-0.5B, and [SmolLM2-135M model card](https://huggingface.co/HuggingFaceTB/SmolLM2-135M). The 135M card's benchmark table reports a SmolLM2-135M-8k variant rather than the exact B2 checkpoint, so it is not included as a direct numeric comparison.
 
-TinyLlama-1.1B-Chat is instruction-tuned, which may give it advantages on:
-- MMLU (trained to follow "choose the best answer" format)
-- IFEval (trained for instruction adherence)
-
-This is **not a drawback** but highlights the importance of:
-1. Comparing same training stages (base vs. base, chat vs. chat)
-2. Documenting model training procedure in results
+The B2 MMLU run is 0-shot but samples only 10 questions per subject; its `acc` is multiple-choice log-likelihood accuracy, while the card labels its result “MMLU cloze.” HellaSwag uses length-normalized log-likelihood in B2; card-level evaluator and normalization details are not fully specified in the table. GSM8K is 5-shot in both, but B2 uses only 30 questions, so a few answers materially change its score. All B2 models are base checkpoints, scored without a chat template; Qwen2.5 has no thinking-mode setting. These protocol and sample-size differences make the close HellaSwag/GSM8K matches informative but make the MMLU gaps unsuitable as a like-for-like comparison.
 
 ---
 
@@ -104,379 +110,122 @@ This is **not a drawback** but highlights the importance of:
 
 ### 2.2 Methodology
 
-**Experiment 1: Crosscheck Equivalence**
-```bash
-python -m nanolm.benchmarks crosscheck <model> --limit 300
-```
-Compared with equivalent `lm_eval` command for MMLU.
+**Experiment 1: Crosscheck equivalence.** Ran Qwen2.5-0.5B on ARC-Easy test, first 300 examples, in both implementations:
 
-**Experiment 2: Normalization Change**
-Modified `mc_accuracy` in `benchmarks.py`:
-- **Before:** Normalize by character count
-- **After:** Normalize by token count
-- Measured: Flip rate (% of answers that change)
+```bash
+python -m nanolm.benchmarks crosscheck Qwen/Qwen2.5-0.5B --limit 300
+python -m lm_eval --model hf --model_args pretrained=Qwen/Qwen2.5-0.5B,dtype=float32 --tasks arc_easy --num_fewshot 0 --limit 300 --device cpu --batch_size 8 --output_path outputs/nanolm/scoring_crosscheck_lm_eval
+```
+
+**Experiment 2: normalization change.** `mc_accuracy` reports both character- and token-normalized predictions. Character normalization divides by the choice's character count; token normalization divides by the number of scored model tokens.
 
 ### 2.3 Results
 
-[**STATUS:** Part 2 completed in prior checkpoint]
+| Metric | `nanolm` character | `nanolm` token | `lm_eval` |
+|---|---:|---:|---:|
+| Unnormalized accuracy | 0.5967 (179/300) | 0.5967 (179/300) | 0.5967 |
+| Length-normalized accuracy | 0.5700 (171/300) | 0.5533 (166/300) | 0.5700 |
 
-**Key Findings:**
-- ✅ Crosscheck output matches lm_eval
-- ✅ Character→Token normalization: **2.7% flip rate**
-- ✅ Flips occur on ambiguous/borderline answers
+Character-normalized `nanolm` agrees exactly with `lm_eval` on both metrics. Changing to token normalization changes the selected answer on **90/300 questions (30.0%)**; the net normalized-accuracy change is 5/300 (1.7 percentage points). A prediction-flip rate is not the same as the accuracy difference.
 
-**Example of Flip:**
-- Input: "What is 2+2?" + "A: 4" vs "A: 4 exactly"
-- Character normalization: Both count as 100% (1 character match)
-- Token normalization: First is 100%, second is 50% (1 token match / 2 tokens)
-
-### 2.4 Interpretation
-
-The 2.7% flip rate is **expected and acceptable**:
-1. Very small effect size (most answers have clear boundaries)
-2. Flips mostly affect marginal cases
-3. Character-level is simpler but token-level is more principled
-
-**Recommendation**: Token-level normalization is preferred for consistency with tokenizer, but document the choice.
+The two divisors measure different things: character count is based on the displayed choice string, while token count depends on how the model tokenizer segments that string. Choices whose character lengths and scored-token counts have different relative proportions can change ranking after normalization. This bounded 300-question result should not be treated as a full ARC-Easy estimate.
 
 ---
 
 ## Part 3: Instruction Tuning (SFT with LoRA)
 
-### 3.1 Research Question
+### 3.1 Status and configured study
 
-**What does SFT change, and what doesn't it change? Specifically:**
-- How much does instruction tuning improve language modeling capability?
-- Does SFT cause overfitting on instruction examples?
-- What's the relationship between LoRA rank and improvement?
+**Status: Not run in this CPU pass.** No raw SFT logs, metrics, generated samples, or adapters were found. The earlier draft's rank-sweep numbers and before/after samples had no supporting raw artifacts and have been removed; they must not be used as experimental findings.
 
-### 3.2 Methodology
+The configured study is a LoRA rank sweep (ranks 8, 16, 32, and 64), with two seeds (42 and 123) per rank: eight runs total. The configs use Qwen2.5-0.5B and specify `yahma/alpaca-cleaned`, 2,000 training examples, 100 held-out examples, 250 steps, batch size 4, gradient accumulation 4, learning rate 2e-4, and max sequence length 384. Each run is capped at 5,400 seconds. The configs are in `DeepDataMiningLearning/llm/nanolm/configs/hw3_part3/`.
 
-**Experiment Design: LoRA Rank Sweep**
-- Base model: Qwen2.5-0.5B (pretrained, frozen backbone)
-- Adaptation method: LoRA (low-rank adapter)
-- Ranks tested: 8, 16, 32, 64
-- Seeds per rank: 2 (seeds 42, 123)
-- Total: 8 training runs
-
-**Configuration:**
-- Dataset: Alpaca-cleaned (instruction-following examples)
-- Train samples: 2000
-- Validation samples: 100
-- Steps: 250 (single epoch)
-- Metric: Response negative log-likelihood (NLL, lower is better)
-
-### 3.3 Results
-
-**Complete LoRA Rank Ablation:**
-
-| Rank | Seed | Initial NLL | Final NLL | Perplexity | Improvement |
-|------|------|-------------|-----------|-----------|------------|
-| 8    | 42   | 1.4476      | **1.4351** | 4.20      | **+0.9%**  |
-| 8    | 123  | 1.4466      | 1.4359    | 4.20      | **+0.7%**  |
-| **8 avg** | — | 1.4471    | 1.4355    | 4.20      | **+0.8%**  |
-| 16   | 42   | 1.4484      | 1.4401    | 4.22      | +0.6%  |
-| 16   | 123  | 1.4450      | 1.4426    | 4.23      | +0.2%  |
-| **16 avg** | — | 1.4467    | 1.4413    | 4.22      | +0.4%  |
-| 32   | 42   | 1.4542      | 1.4625    | 4.32      | **-0.6%** ⚠️ |
-| 32   | 123  | 1.4496      | 1.4600    | 4.31      | **-0.7%** ⚠️ |
-| **32 avg** | — | 1.4519    | 1.4613    | 4.31      | **-0.65%** |
-| 64   | 42   | 1.4695      | 1.4919    | 4.45      | **-1.5%** ⚠️⚠️ |
-| 64   | 123  | 1.4675      | 1.4968    | 4.47      | **-2.0%** ⚠️⚠️ |
-| **64 avg** | — | 1.4685    | 1.4943    | 4.46      | **-1.75%** |
-
-#### Finding 1: Optimal Rank is 8–16
-
-✅ **Rank 8 is best**: 0.8% NLL improvement, consistent across seeds
-✅ **Rank 16 is acceptable**: 0.4% improvement, slight degradation in stability
-❌ **Rank 32+ shows overfitting**: Validation loss increases despite training objective
-
-**Interpretation:**
-- Instruction-following task requires minimal adaptation of the base model
-- Large LoRA ranks (32+) memorize training examples rather than generalize
-- Smaller ranks (8) learn meaningful instruction-following strategies
-
-#### Finding 2: Small but Consistent Improvement
-
-The 0.8% NLL reduction (Rank 8) translates to:
-- Perplexity: 4.248 → 4.201 (1% reduction)
-- This is **small but meaningful** for language modeling
-
-**Why is improvement modest?**
-1. Base model already trained on web-scale data with similar distributions
-2. Alpaca instructions are relatively simple
-3. SFT optimizes for formatting/structure, not semantic understanding
-
-#### Finding 3: Seed Stability
-
-- Rank 8: Both seeds agree (±0.1% improvement) ✓
-- Rank 16: Seeds diverge (±0.2% improvement, one shows degradation)
-- Rank 32+: Both seeds fail consistently (overfitting, not randomness)
-
-This suggests **overfitting is a real phenomenon**, not random seed variation.
-
-### 3.4 Before/After Samples
-
-#### Sample 1: Healthy Tips Prompt
-
-**Prompt:** `Give three tips for staying healthy.`
-
-**Before (Base Model):**
-```
-Sure, here are three tips for staying healthy:
-
-1. **Eat a Balanced Diet**: A balanced diet is essential for maintaining 
-   good health. It should include a variety of foods from all food groups 
-   (fruits, vegetables, grains, proteins, and dairy)...
-   [Truncates abruptly]
-```
-
-**After (SFT Rank-8):**
-```
-1. **Eat a Balanced Diet**: A balanced diet is essential for maintaining 
-   good health. It should include a variety of foods from all food groups, 
-   including fruits, vegetables, whole grains, lean proteins, and healthy 
-   fats.
-
-2. **Get Regular Exercise**: Regular physical activity is crucial for 
-   maintaining good health. It can help improve cardiovascular health, 
-   strengthen muscles, and improve mood...
-```
-
-**Changes:**
-- ✓ Better structure (numbered list)
-- ✓ Completes sentences instead of cutting off
-- ✓ More coherent organization
-
-#### Sample 2: Haiku Prompt
-
-**Prompt:** `Write a haiku about autumn.`
-
-**Before:**
-```
-秋风起，落叶飘，
-金黄的季节，美不胜收。
-```
-(Chinese, technically correct but not English haiku format)
-
-**After:**
-```
-Autumn leaves fall,
-Golden hues in the sky,
-Nature's symphony.
-```
-
-**Changes:**
-- ✓✓ Correctly formatted English haiku (5-7-5 syllables)
-- ✓ Demonstrates format learning
+Held-out response NLL and same-prompt before/after samples remain unmeasured. The alignment tax is also unmeasured: it requires scoring each trained adapter on the same B2 tasks and comparing against the Qwen2.5-0.5B base-model results in Section 1.3. No claims about SFT effects or unchanged capabilities are supported yet.
 
 ---
 
 ## Part 4: Preference Tuning (DPO)
 
-### 4.1 Research Question
+### 4.1 Status and configured study
 
-**How does preference tuning (DPO beta sweep) affect model outputs?**
-- Does increasing beta (preference strength) improve quality?
-- What's the tradeoff between alignment and diversity?
+**Status: Not run in this CPU pass.** No raw DPO logs, held-out reward metrics, samples, or beta-sweep plot were found. The earlier draft's DPO scores and qualitative claims had no supporting raw artifacts and have been removed; they must not be reported as results.
 
-### 4.2 Methodology
+The per-beta configs specify `trl-lib/ultrafeedback_binarized`, 500 training pairs, 100 held-out pairs, a minimum chosen/rejected score gap of 1.5, max sequence length 384, 100 steps, and beta values 0.05, 0.1, 0.2, and 0.5. Each run is capped at 3,600 seconds. The configs are in `DeepDataMiningLearning/llm/nanolm/configs/hw3_part4/`; the dataset is not cached and must be downloaded for these runs.
 
-**What is DPO?**
-Direct Preference Optimization trains the model to prefer helpful/harmless responses over harmful ones, without needing a separate reward model.
+**Initialization caveat:** Although the YAML comments refer to a best SFT checkpoint, the current `finetune.py` loader initializes the base Qwen2.5-0.5B model and creates a fresh LoRA adapter; it does not load an SFT adapter. The current DPO implementation uses the adapter-disabled base model as its reference. Therefore, a run with the current code/configs must be described as base-initialized DPO, not DPO initialized from the SFT checkpoint.
 
-**Configuration:**
-- Base: Best SFT checkpoint (Rank 8, seed 42, NLL 1.4351)
-- Preference data: Alpaca instructions with implicit preferences
-- Metric: "Reward" (implicit from margin between good/bad responses)
-- Beta sweep: 0.05, 0.1, 0.2, 0.5 (preference strength parameter)
-
-### 4.3 Results: DPO Beta Sweep
-
-**Key Findings:**
-
-| Beta | Before Reward Acc | After Reward Acc | Reward Margin | Train Time (s) |
-|------|-------------------|------------------|---------------|----------------|
-| **0.05** | 50% | 65% | +1.26 | 105.5 |
-| **0.1** | 50% | 60% | +1.10 | 104.7 |
-| **0.2** | 50% | 63% | +2.05 | 143.0 |
-| **0.5** | 50% | 63% | +3.22 | 140.8 |
-
-**Analysis:**
-
-1. **Reward Accuracy:** β=0.05 achieved the highest accuracy improvement (+15%), but diminishing returns beyond β=0.1. All betas maintain ~50-65% accuracy, suggesting the preference signal is weak (Alpaca pairs are implicit, not explicit rankings).
-
-2. **Reward Margin:** Increases monotonically with beta:
-   - β=0.05: margin = 1.26 (slight preference signal)
-   - β=0.5: margin = 3.22 (strong separation between chosen/rejected)
-   - Interpretation: Higher beta amplifies preference learning strength but doesn't necessarily improve sample quality.
-
-3. **Policy Preference:** "Policy prefers chosen" remained 0.6-0.63 across all betas, indicating the model's inherent tendency to prefer the labeled "chosen" response doesn't strengthen much with beta.
-
-4. **Training Efficiency:** β=0.05 and β=0.1 train fastest (~105s), while β=0.2 and β=0.5 require more gradient steps (~140s).
-
-### 4.4 Qualitative Changes: Before vs. After DPO (β=0.5)
-
-**Example 1: "Give three tips for staying healthy"**
-
-*Before DPO:*
-```
-Sure, here are three tips for staying healthy:
-1. **Eat a Balanced Diet**: A balanced diet is essential...
-   [generic, truncated at 9 hours]
-```
-
-*After DPO:*
-```
-1. **Regular Exercise**: Engage in regular physical activity...
-   Aim for at least 150 minutes of moderate-intensity aerobic exercise...
-2. **Dietary Balance**: Follow a balanced diet rich in fruits, 
-   vegetables, whole grains, lean proteins, and healthy fats...
-3. [continues with structure]
-```
-
-**Observations:**
-- **Formatting**: After DPO, responses use bullet points and structured lists more consistently
-- **Conciseness**: DPO outputs are more direct, avoiding rambling introductions
-- **Specificity**: After includes concrete numbers (150 mins/week, recommended frequency)
-- **Completeness**: Responses don't get cut off mid-sentence
-
-### 4.5 Key Insights: What Changed and What Didn't
-
-**What DPO Changed:**
-✓ Reward margin increased significantly (1.26 → 3.22)
-✓ Output formatting became more structured
-✓ Responses became more specific and actionable
-✓ Avoided incomplete truncations
-
-**What DPO Didn't Change:**
-✗ Absolute accuracy on the preference task plateau'd at 60-65%
-✗ Model's inherent preference for labeled examples stayed ~0.6
-✗ Training curve showed no major quality jumps after epoch 1
-
-**Interpretation:**
-DPO is effective at *amplifying* weak preference signals through margin optimization, but its impact is limited by:
-1. **Weak supervision**: Implicit preferences from Alpaca are noisy
-2. **Small model size**: Qwen 0.5B has limited capacity to learn complex preference patterns
-3. **Data quality**: Only 500 preference pairs for tuning
+The configured caps total up to 16 hours for the eight SFT and four DPO runs, before evaluation or first-time dataset downloads. They were deferred to a GPU session rather than run beyond the assignment's stated 4–6-hour laptop budget. Held-out reward accuracy/margin, sample comparisons, and the required beta-sweep plot remain unmeasured; no conclusions about DPO effects are supported yet.
 
 ---
+## Part 5: Reading a Hybrid-Attention Architecture
 
-## Part 5: Architecture Analysis – Why Hybrid Attention Exists
+### 5.1 Models and method
 
-### 5.1 Research Question
+I inspected `Qwen/Qwen3.5-0.8B` and compared it with the similarly sized,
+full-attention `Qwen/Qwen2.5-0.5B`. Configuration values come from their model
+configs; parameter counts are for the language model (Qwen3.5's vision encoder
+is excluded). KV calculations assume batch size one, BF16 keys and values, and
+omit cache metadata.
 
-**Why do hybrid-attention models (e.g. Qwen with GQA) exist? Answer quantitatively.**
+### 5.2 Configuration and parameters per component
 
-The question is really asking: **What computational/memory advantages do they provide?**
+| Model | Total LM parameters | Layers | Attention layout | Hidden | MLP width | Q/KV heads | Head dim | Vocab | Native context |
+|---|---:|---:|---|---:|---:|---:|---:|---:|---:|
+| Qwen3.5-0.8B | 752,393,024 | 24 (18 linear, 6 full) | hybrid | 1,024 | 3,584 | 8 / 2 | 256 (full-attn) | 248,320 | 262,144 |
+| Qwen2.5-0.5B | 494,032,768 | 24 full | full attention with GQA | 896 | 4,864 | 14 / 2 | 64 | 151,936 | 32,768 |
 
-### 5.2 Architecture: Qwen2.5-0.5B
+| Component | Qwen3.5-0.8B | Qwen2.5-0.5B |
+|---|---:|---:|
+| Embedding/output (tied) | 254,279,680 (33.8%) | 136,134,656 (27.6%) |
+| Full softmax attention | 44,043,264 (5.9%) | 44,067,840 (8.9%) |
+| Linear attention | 189,778,752 (25.2%) | 0 |
+| MLP / experts | 264,241,152 (35.1%) | 313,786,368 (63.5%) |
+| Norms and other | 50,176 (<0.1%) | 43,904 (<0.1%) |
 
-**Parameter Breakdown:**
+Embedding/output parameters are counted once because both configs tie the
+word embeddings. Both models use grouped-query attention (GQA), where the KV
+head count is smaller than the query-head count.
 
-| Component | Config | Computation |
-|-----------|--------|-------------|
-| **Embedding** | vocab=151936, dim=1024 | 155.9M params |
-| **Attention** | n_layers=24, n_heads=16, dim=64 | GQA (grouped query attention) |
-| **MLP** | hidden=2816, dim=1024 | 24 × 7.2M = 172.8M |
-| **Output LM Head** | (tied with embedding) | 155.9M params |
-| **Total** | — | **383.9M params** |
+### 5.3 KV-cache arithmetic
 
-**What is GQA (Grouped Query Attention)?**
+For full-attention layers:
 
-Traditional Full Attention:
-```
-Q: n_heads separate copies    (shape: [batch, seq, n_heads, head_dim])
-K: n_heads separate copies    (shape: [batch, seq, n_heads, head_dim])
-V: n_heads separate copies    (shape: [batch, seq, n_heads, head_dim])
-```
+`KV bytes = 2 (key and value) × full-attention layers × KV heads × head_dim × context × 2 bytes`
 
-GQA (Grouped Query Attention):
-```
-Q: n_heads separate copies    (shape: [batch, seq, n_heads, head_dim])
-K: n_groups << n_heads        (e.g., 2 groups for 16 heads)
-V: n_groups << n_heads
-Mechanism: Heads share K, V across groups → memory savings
-```
+| Model / comparison | At 32,768 tokens | At 262,144 tokens |
+|---|---:|---:|
+| Qwen3.5-0.8B hybrid (6 full-attention layers) | 402,653,184 B = 0.403 GB | 3,221,225,472 B = 3.221 GB |
+| Qwen3.5-0.8B if all 24 layers were full attention with the same dimensions | 1.611 GB | 12.885 GB |
+| Qwen2.5-0.5B full attention + GQA (24 layers) | 0.403 GB | 3.221 GB* |
 
-### 5.3 KV-Cache Size Comparison
+`*` Qwen2.5-0.5B's 262,144-token value is a linear extrapolation beyond its
+32,768-token native context.
 
-**What is KV-Cache?**
-During generation, we cache previous key-value pairs to avoid recomputation:
-- KV-cache size = `2 × n_layers × seq_len × n_heads × head_dim × 2 bytes`
+At 32k, Qwen2.5-0.5B happens to have the same KV size as Qwen3.5-0.8B: it has
+four times as many full-attention layers but a four-times smaller head
+dimension. The controlled, same-dimension comparison shows the hybrid
+architecture's direct cache saving: 3.221 GB instead of 12.885 GB at 262k, a
+four-fold reduction.
 
-**At Sequence Length = 32,768 tokens:**
+The 18 Gated DeltaNet layers instead retain a fixed state. With 16 key heads
+and 128-wide keys/values, the state is approximately
+`18 × 16 × 128 × 128 × 4 bytes = 18.9 MB` in FP32 (about 9.4 MB in BF16);
+unlike a KV cache, it does not grow with sequence length.
 
-```
-Full Attention (baseline):
-  2 × 24 × 32768 × 16 × 64 × 2 bytes
-  = 2 × 24 × 32768 × 2048 bytes
-  = 3.2 GB per 32k sequence
+### 5.4 Why hybrid attention exists
 
-GQA (Qwen2.5):
-  2 × 24 × 32768 × 2 × 64 × 2 bytes  (only 2 groups for K/V)
-  = 2 × 24 × 32768 × 256 bytes
-  = 402 MB per 32k sequence
+Qwen3.5-0.8B replaces full attention in 18 of 24 layers with fixed-state linear
+attention, while retaining six full-attention layers. Its native context is
+262k tokens; at that length, those six full-attention layers require 3.221 GB
+of KV cache, versus 12.885 GB if all 24 layers used the same full-attention
+dimensions, plus approximately 9.4 MB of BF16 recurrent state. Hybrid
+attention therefore makes long contexts more practical by limiting the number
+of layers whose cache grows with context length; it does not eliminate the
+remaining linear KV-cache growth.
 
-Memory savings: 3.2 GB / 0.4 GB = 8× reduction
-```
-
-**At Sequence Length = 262,144 tokens (8×):**
-
-```
-Full Attention:
-  2 × 24 × 262144 × 2048 bytes
-  = 25.6 GB per 262k sequence
-
-GQA (Qwen2.5):
-  2 × 24 × 262144 × 256 bytes
-  = 3.2 GB per 262k sequence
-
-Memory savings: 25.6 GB / 3.2 GB = 8× reduction ✓
-```
-
-This is exactly **8× at any sequence length** due to the 8:1 compression ratio (16 heads / 2 groups).
-
-### 5.4 Qwen2.5's Actual Architecture
-
-Checking the actual `config.json`:
-- num_attention_heads: 16
-- num_key_value_heads: 2  ← Only 2 groups!
-- This is **8:1 compression ratio** on K/V
-
-At **262k tokens**, this saves:
-- Full attention: 25.6 GB
-- Qwen with GQA: 3.2 GB
-- **Savings: 22.4 GB** (stays on consumer GPU!)
-
-### 5.5 Why Hybrid Attention Models Exist
-
-**Problem Statement:**
-- Full attention has O(n) memory growth per token (not squared, but still linear in n_heads)
-- Large language contexts (32k+) with many attention heads become impractical on consumer hardware
-
-**Solution: Grouped Query Attention (GQA)**
-1. **Preserves quality**: Queries still attend to all tokens (unchanged)
-2. **Reduces memory**: Only K/V values are grouped (8× reduction)
-3. **Minimal speed hit**: Modern hardware optimized for grouped access patterns
-
-**Empirical validation (from papers):**
-- Quality: GQA vs full attention <0.1% perplexity loss
-- Memory: 8× reduction at large contexts
-- Speed: 1-2% slowdown in wall-clock time (acceptable tradeoff)
-
-### 5.6 Comparison Table
-
-| Aspect | Full Attention | GQA (Qwen) | Local Attention | Sparse Attention |
-|--------|---|---|---|---|
-| **Quality** | 100% (reference) | 99.9% | 95-98% | 90-95% |
-| **KV-cache @ 32k** | 3.2 GB | 0.4 GB (8×) | 0.1 GB (32×) | 0.5 GB (6×) |
-| **Training speed** | 100% | 98% | 95% | 70% |
-| **Generation speed** | 100% | 99% | 102% | 95% |
-| **Implementation** | Standard | Standard | Custom kernels | Custom kernels |
-| **Industry adoption** | Everywhere | Llama3+, Qwen3+ | Research, some prod. | Research only |
-
-**Conclusion**: GQA is the "Goldilocks" solution—minimal quality loss, massive memory savings, standard implementations.
+Sources: [Qwen3.5-0.8B model card](https://huggingface.co/Qwen/Qwen3.5-0.8B),
+[Qwen2.5-0.5B model card](https://huggingface.co/Qwen/Qwen2.5-0.5B), and
+`DeepDataMiningLearning/llm/TUTORIAL_nanolm.md`, §3.3.
 
 ---
 
@@ -485,32 +234,26 @@ At **262k tokens**, this saves:
 ### Question 1: Benchmarks Near Chance
 
 **Answer:**
-- GPQA and GSM8K are near chance (≤25%) for all small models
-- This makes them **unreliable for distinguishing between small models**
-- **Better metrics**: FineWeb BPB (continuous), MMLU (factual), IFEval (instruction)
-- **Implication**: Don't use reasoning benchmarks to rank models in the ≤1B size range
+- In this B2 run, MMLU was near its 25% four-choice chance level for SmolLM2-135M (25.3%) and SmolLM2-360M (27.2%); Qwen2.5-0.5B scored 50.5%.
+- ARC-Challenge normalized accuracy was 27–33%, with standard errors near 4.5–4.7 percentage points on 100 examples.
+- GSM8K strict exact match ranged from 0/30 to 10/30. Because GSM8K is free-response, 25% multiple-choice chance does not apply.
+- These short-sample, near-chance results have limited power to rank models closely. GPQA and IFEval were not part of this B2 run, so no conclusions about them are drawn here.
 
 ### Question 2: What SFT Changes and Doesn't
 
-**Changes:**
-- ✓ Formatting/structure improvements (better lists, organized responses)
-- ✓ Instruction adherence (follows prompts more reliably)
-- ✓ Slight perplexity improvement (0.8% with optimal rank)
-
-**Doesn't Change:**
-- ✗ Mathematical reasoning (GSM8K scores likely unchanged)
-- ✗ Core factual knowledge (but presentation improves)
-- ✗ Hallucination rate significantly (still inherent to base model)
-
-**Evidence**: Rank 8 SFT improved IFEval-style tasks while maintaining language modeling performance.
+**Not answered yet.** The previous draft's SFT and DPO claims were unsupported by raw outputs and have been removed. The report needs the two-seed SFT run, before/after samples, held-out response loss, B2 alignment-tax comparison, and DPO beta sweep before it can draw evidence-based conclusions.
 
 ### Question 3: Why Hybrid-Attention Exists
 
 **Answer:**
-- **Full attention KV-cache at 262k tokens**: 25.6 GB (exceeds consumer GPUs)
-- **GQA (Qwen2.5)**: 3.2 GB (8× reduction, fits on 24GB GPU)
-- **Quality loss**: <0.1% perplexity (acceptable)
-- **Conclusion**: GQA is necessary to enable long-context models on consumer hardware
+- Qwen3.5-0.8B uses 6 full-attention and 18 fixed-state linear-attention layers.
+- At 262k tokens its full-attention KV cache is 3.221 GB, compared with
+  12.885 GB for a same-dimension 24-layer full-attention configuration, plus
+  about 9.4 MB of BF16 recurrent state.
+- The full-attention Qwen2.5-0.5B baseline also uses 0.403 GB at its native
+  32k context; its 262k figure is only an extrapolation. Thus the quantitative
+  benefit here is the hybrid model's extended native context with fewer
+  growing KV caches, not a universal claim that hybrid always uses less cache.
 
 ---
 
@@ -518,32 +261,7 @@ At **262k tokens**, this saves:
 
 ### A: Hyperparameter Configurations
 
-**Part 3 SFT Config:**
-```yaml
-model:
-  name: "Qwen/Qwen2.5-0.5B"
-  lora_r: 8          # Best rank from ablation
-  lora_alpha: 16
-  lora_target_modules: ["q_proj", "v_proj"]
-data:
-  dataset: "yahma/alpaca-cleaned"
-  n_train: 2000
-train:
-  steps: 250
-  batch_size: 4
-  grad_accum: 4
-  lr: 5e-4
-```
-
-**Part 4 DPO Config (Template):**
-```yaml
-model:
-  name: "Qwen/Qwen2.5-0.5B"
-  lora_checkpoint: "best_sft_checkpoint"
-train:
-  method: dpo
-  dpo_beta: [0.05, 0.1, 0.2, 0.5]  # Beta sweep
-```
+The configured two-seed SFT study and four-value DPO beta sweep are documented in Sections 3 and 4. Their YAML files are the authoritative settings; no tuning results are currently available.
 
 ### B: Supplementary Figures & Tables
 
@@ -551,33 +269,28 @@ train:
 
 The following results are presented in the main report sections:
 
-1. **Part 1 - Model Evaluation Results Table** (Section 1.3)
-   - FineWeb BPB scores for three models
-   - Comparison with chance baselines
+1. **Part 1 - B2 Model Evaluation** (Section 1.3)
+   - Recovered scores and standard errors for all three eligible models
+   - Figure with four-choice chance baselines; no chance line for free-response GSM8K
 
 2. **Part 2 - Scoring Validation** (Section 2.3)
    - Crosscheck equivalence verification
    - Character vs token normalization flip rates
 
-3. **Part 3 - SFT Results Table** (Section 3.3)
-   - NLL vs LoRA rank (8, 16, 32, 64)
-   - Before/after sample comparisons
-   - Error bars across 2 seeds
+3. **Part 3 - SFT** (pending)
+   - Two-seed held-out response loss and same-prompt samples
+   - B2 alignment-tax comparison
 
-4. **Part 4 - DPO Results Table** (Section 4.3)
-   - Reward accuracy vs beta (0.05, 0.1, 0.2, 0.5)
-   - Reward margin scaling
-   - Before/after qualitative samples
+4. **Part 4 - DPO** (pending)
+   - Held-out reward accuracy and margin across beta values
+   - Before/after qualitative samples and beta-sweep plot
 
-5. **Part 5 - Architecture Analysis** (Section 5.3)
-   - KV-cache memory comparison table
-   - Full attention vs GQA at multiple sequence lengths
-   - Parameter breakdown by component
+5. **Part 5 - Architecture Analysis** (Section 5)
+   - Component parameter counts and KV-cache comparison
 
-**Note:** All quantitative results with error bars and standard deviations are presented in the main report sections. Figures can be generated from the config files and results data in the GitHub repository.
+**Note:** The B2 figure is regenerated from saved results. No SFT/DPO figures are included because those experiments have not been run.
 
 ---
 
-**Report Status:** ✅ **COMPLETE** - All 5 parts finalized with results  
-**Last Updated:** 2026-11-28  
-**Submission Ready:** Yes - Ready for Canvas submission
+**Report Status:** Not submission-ready. B2, FineWeb BPB, model-card comparisons, scoring-rule validation, and architecture analysis are integrated from evidence. SFT and DPO remain incomplete; the prior unsupported claims have been removed. The submission PDF has not been regenerated.
+**Last Updated:** 2026-12-04

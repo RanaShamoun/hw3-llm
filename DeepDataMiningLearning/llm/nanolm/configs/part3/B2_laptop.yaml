@@ -1,4 +1,4 @@
-# Part 3 on a laptop (~30-60 min on a recent Mac, est.): three small models, subsampled benchmarks.
+# Part 3 on a CPU laptop: three small models, with a bounded MMLU sample per subject.
 #   python -m nanolm.benchmarks run -c nanolm/configs/part3/B2_laptop.yaml
 # `limit` caps the questions per task (per MMLU subject), so the numbers are noisier than §3.6.4:
 # with n questions the standard error of an accuracy p is sqrt(p(1-p)/n) (~1.5 points at n=1000).
@@ -12,10 +12,14 @@ models:
   - {name: Qwen2.5-0.5B,   hf: Qwen/Qwen2.5-0.5B,          dtype: float32}
 task_groups:
   knowledge:
-    tasks: [arc_easy, arc_challenge, hellaswag, mmlu]
+    tasks: [arc_easy, arc_challenge, hellaswag]
     num_fewshot: 0
-    limit: 300            # 300 per task; MMLU: 300 per subject (most subjects have fewer)
+    limit: 100
+  mmlu:
+    tasks: [mmlu]
+    num_fewshot: 0
+    limit: 10             # lm_eval applies this per subject; 10 x 57 bounds CPU cost
   math:
     tasks: [gsm8k]
     num_fewshot: 5
-    limit: 100
+    limit: 30

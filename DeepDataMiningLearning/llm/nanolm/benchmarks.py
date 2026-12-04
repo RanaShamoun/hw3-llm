@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import re
 import subprocess
@@ -132,47 +133,105 @@ def collect(root: Path) -> list[dict]:
 
 
 def summary(root: str):
+    import matplotlib.pyplot as plt
     import pandas as pd
     rows = collect(Path(root))
     if not rows:
         raise SystemExit(f"no lm_eval results under {root}")
     df = pd.DataFrame(rows)
-    df.to_csv(Path(root) / "summary.csv", index=False)
+    root = Path(root)
+    df.to_csv(root / "summary.csv", index=False)
     df = df[~df.task.str.startswith("mmlu_")]           # keep the MMLU average, not its 57 subjects
     pt = df.pivot_table(index="model", columns=["task", "metric"], values="value")
     pd.set_option("display.width", 250)
     print(pt.round(3).to_string())
 
+    metrics = {
+        "arc_easy": "acc_norm",
+        "arc_challenge": "acc_norm",
+        "hellaswag": "acc_norm",
+        "mmlu": "acc",
+        "gsm8k": "exact_match_strict-match",
+    }
+    chance = {"arc_easy": 0.25, "arc_challenge": 0.25, "hellaswag": 0.25, "mmlu": 0.25}
+    fig, axes = plt.subplots(1, len(metrics), figsize=(15, 3.8), sharey=True)
+    for ax, (task, metric) in zip(axes, metrics.items()):
+        subset = [r for r in rows if r["task"] == task and r["metric"] == metric]
+        if not subset:
+            ax.set_visible(False)
+            continue
+        x = list(range(len(subset)))
+        vals = [r["value"] for r in subset]
+        errs = [r["stderr"] if r["stderr"] is not None and math.isfinite(r["stderr"]) else 0
+                for r in subset]
+        ax.bar(x, vals, color="#5b83b2", width=0.68)
+        ax.errorbar(x, vals, yerr=errs, fmt="none", ecolor="#222222", capsize=3, linewidth=1)
+        if task in chance:
+            ax.axhline(chance[task], color="#b65343", linestyle="--", linewidth=1)
+        ax.set_xticks(x, [r["model"] for r in subset], rotation=35, ha="right", fontsize=7)
+        ax.set_title(task.replace("_", " "), fontsize=9)
+        ax.set_ylim(0, 1)
+        ax.grid(axis="y", alpha=0.2)
+    axes[0].set_ylabel("Accuracy")
+    fig.suptitle("B2 laptop benchmarks (bars: accuracy; whiskers: standard error; dashed: 25% chance)", fontsize=10)
+    fig.tight_layout()
+    fig.savefig(root / "benchmark_results.png", dpi=180, bbox_inches="tight")
+    plt.close(fig)
+    print(f"[bench] table: {root / 'summary.csv'}")
+    print(f"[bench] figure: {root / 'benchmark_results.png'}")
+
 
 # ============================================================== our own minimal scorers
-def mc_accuracy(model, tok, items, device) -> dict:
+def mc_accuracy(model, tok, items, device, normalization: str = "tokens") -> dict:
     """Multiple-choice by log-likelihood (how lm_eval scores ARC/HellaSwag/MMLU/GPQA-zeroshot).
 
     For question q and choices c_1..c_K:   score_i = sum_t log p(c_i[t] | q, c_i[<t])
-      acc      = mean[ argmax_i score_i == label ]
-      acc_norm = mean[ argmax_i score_i / len(c_i) == label ]   (removes the bias toward short answers)
-    len(c_i) counts the CHARACTERS of the choice text without the separating space, exactly as
-    lm-evaluation-harness does; counting that one extra space changes ~2% of ARC-Easy answers.
+      acc                 = mean[ argmax_i score_i == label ]
+      acc_norm             = accuracy using `normalization` (tokens by default)
+      acc_norm_char/token  = accuracy with character/token length, respectively
+    Character length matches lm-evaluation-harness. Token length counts the tokens actually scored.
     `items` = [{"context": str, "choices": [str, ...], "label": int}, ...]
     """
+    if normalization not in {"characters", "tokens"}:
+        raise ValueError("normalization must be 'characters' or 'tokens'")
     import torch
-    hits, hits_norm = 0, 0
+    hits = 0
+    char_hits, token_hits, prediction_flips = 0, 0, 0
     model.eval()
     for it in items:
-        scores, norms = [], []
+        scores, char_norms, token_norms = [], [], []
         for ch in it["choices"]:
             # tokenize context+choice together (as lm_eval does), then score only the choice tokens
             full = tok(it["context"] + ch, add_special_tokens=False)["input_ids"]
             n_ctx = len(tok(it["context"], add_special_tokens=False)["input_ids"])
+            n_choice_tokens = len(full) - n_ctx
+            n_choice_chars = len(ch.lstrip(" "))
+            if n_choice_tokens <= 0 or n_choice_chars <= 0:
+                raise ValueError("each choice must contain at least one scored token and character")
             ids = torch.tensor([full], device=device)
             with torch.no_grad():
                 logp = model(ids).logits.float().log_softmax(-1)[0, n_ctx - 1:-1]
             s = logp.gather(-1, ids[0, n_ctx:, None]).sum().item()
             scores.append(s)
-            norms.append(s / len(ch.lstrip(" ")))
+            char_norms.append(s / n_choice_chars)
+            token_norms.append(s / n_choice_tokens)
+        pred_char = max(range(len(char_norms)), key=char_norms.__getitem__)
+        pred_token = max(range(len(token_norms)), key=token_norms.__getitem__)
         hits += int(max(range(len(scores)), key=scores.__getitem__) == it["label"])
-        hits_norm += int(max(range(len(norms)), key=norms.__getitem__) == it["label"])
-    return {"acc": hits / len(items), "acc_norm": hits_norm / len(items), "n": len(items)}
+        char_hits += int(pred_char == it["label"])
+        token_hits += int(pred_token == it["label"])
+        prediction_flips += int(pred_char != pred_token)
+    n = len(items)
+    norm_hits = token_hits if normalization == "tokens" else char_hits
+    return {
+        "acc": hits / n,
+        "acc_norm": norm_hits / n,
+        "acc_norm_char": char_hits / n,
+        "acc_norm_token": token_hits / n,
+        "prediction_flips": prediction_flips,
+        "normalization": normalization,
+        "n": n,
+    }
 
 
 def arc_items(split="test", subset="ARC-Easy") -> list[dict]:
@@ -200,8 +259,11 @@ def crosscheck(model_name: str, limit: int = 0, dtype: str = "fp32"):
         items = items[:limit]
     t0 = time.time()
     r = mc_accuracy(model, tok, items, dev)
-    print(f"[crosscheck] {model_name} ({dtype}) ARC-Easy test (n={r['n']}): acc {r['acc']:.4f}  acc_norm {r['acc_norm']:.4f}  "
-          f"({time.time() - t0:.0f}s, our 60-line scorer)")
+    print(f"[crosscheck] {model_name} ({dtype}) ARC-Easy test (n={r['n']}): "
+          f"acc {r['acc']:.4f}  acc_norm(char) {r['acc_norm_char']:.4f}  "
+          f"acc_norm(token) {r['acc_norm_token']:.4f}  "
+          f"prediction flips {r['prediction_flips']}/{r['n']} "
+          f"({time.time() - t0:.0f}s, our scorer)")
     return r
 
 

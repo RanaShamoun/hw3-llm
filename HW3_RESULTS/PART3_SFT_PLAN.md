@@ -6,6 +6,8 @@ Run SFT with LoRA rank sweep (2 seeds per setting) to measure how rank affects:
 2. Task performance changes (alignment tax)
 3. Sample quality before/after
 
+**Current status (2026-12-04):** The eight configs have been generated, but no SFT run outputs were found. Treat this as a plan, not completed experimental evidence; see `HW3_FINAL_REPORT_DRAFT.md`.
+
 ## Experimental Design
 
 ### Models to Tune
@@ -48,24 +50,22 @@ train:
 
 ## Execution Plan
 
-### Step 1: Generate Configs
-Create 8 YAML config files:
+### Step 1: Configs
+The 8 YAML config files already exist in `DeepDataMiningLearning/llm/nanolm/configs/hw3_part3/`:
 - `P3_SFT_qwen_rank8_seed42.yaml`
 - `P3_SFT_qwen_rank8_seed123.yaml`
 - `P3_SFT_qwen_rank16_seed42.yaml`
 - `P3_SFT_qwen_rank16_seed123.yaml`
 - ... (and so on for ranks 32, 64)
 
-### Step 2: Run Training (Sequential or Parallel)
-```bash
-# Option A: Sequential (safer, predictable)
-for config in nanolm/configs/hw3_part3/*.yaml; do
-  python3 -m nanolm.finetune --config "$config" &
-done
-wait
+### Step 2: Run Training
+Run one config at a time from `DeepDataMiningLearning\llm`; the CPU time cap is 5,400 seconds per config. The configs' time caps total 12 hours, so the complete sweep is deferred to GPU.
+
+```powershell
+python -m nanolm.finetune --config nanolm\configs\hw3_part3\P3_SFT_qwen_rank8_seed42.yaml
 ```
 
-Expected per-config time: 60-90 min on CPU, 20-30 min on GPU
+Repeat with each config and retain the output folder for every seed/rank.
 
 ### Step 3: Extract Results
 For each run:
@@ -93,7 +93,7 @@ For each run:
 - Expect 4-5× slowdown vs GPU (but still feasible)
 
 ## Status
-- [ ] Generate configs
+- [x] Generate configs
 - [ ] Run training (ranks 8, 16, 32, 64 × 2 seeds)
 - [ ] Extract loss curves
 - [ ] Collect before/after samples
